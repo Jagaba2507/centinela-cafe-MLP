@@ -254,5 +254,5 @@ Regla de la Fase 1: sin personas identificables. Solo se usan datos públicos, a
 | Integrante | Firma | Fecha (AAAA-MM-DD) |
 | --- | --- | --- |
 | Jaime Andres Garcia Barros | Andres Garcia| 2026/11/02 |
-| Adrian Felipe Grateron Ramirez | | |
+| Adrian Felipe Grateron Ramirez |Adrian Felipe Grateron|2026/11/02|
 | Jhonatan Smith Doncel Murillo | | |
