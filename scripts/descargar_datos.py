@@ -1,7 +1,7 @@
 """Descarga las fuentes del Proyecto Centinela del Café desde su productor primario.
 
 - RoCoLe v2 (Mendeley Data, DOI 10.17632/c5yvn32dzg.2, CC BY 4.0)
-- NASA POWER, clima mensual del sitio de colecta (CIIDEA, Calceta, Manabí, Ecuador)
+- NASA POWER, clima mensual y diario del sitio de colecta (CIIDEA, Calceta, Manabí, Ecuador)
 
 Uso: python scripts/descargar_datos.py
 Los archivos quedan en datos/, carpeta excluida del repositorio por .gitignore.
@@ -16,6 +16,7 @@ import requests
 DATA_DIR = "datos"
 URL_API = "https://data.mendeley.com/public-api/datasets/c5yvn32dzg/files"
 URL_POWER = "https://power.larc.nasa.gov/api/temporal/monthly/point"
+URL_POWER_DIARIO = "https://power.larc.nasa.gov/api/temporal/daily/point"
 LAT, LON = -0.834206, -80.177159
 
 
@@ -69,7 +70,23 @@ def descargar_power(inicio=2018, fin=2019):
     print("NASA POWER:", destino, "SHA-256:", sha256(destino))
 
 
+def descargar_power_diario(inicio="20190310", fin="20190502"):
+    """Serie diaria desde 30 días antes de la primera foto (2019-04-09) hasta la última (2019-05-02)."""
+    params = dict(parameters="T2M,RH2M,PRECTOTCORR", community="AG",
+                  latitude=LAT, longitude=LON, start=inicio, end=fin, format="JSON")
+    r = requests.get(URL_POWER_DIARIO, params=params, timeout=120)
+    r.raise_for_status()
+    diario = pd.DataFrame(r.json()["properties"]["parameter"]).reset_index()
+    diario = diario.rename(columns={"index": "fecha"})
+    diario["fecha"] = pd.to_datetime(diario["fecha"], format="%Y%m%d")
+    diario = diario.replace(-999, float("nan"))   # -999 = dato faltante en NASA POWER
+    destino = os.path.join(DATA_DIR, "nasa_power_ciidea_diario.csv")
+    diario.to_csv(destino, index=False)
+    print("NASA POWER diario:", destino, "SHA-256:", sha256(destino))
+
+
 if __name__ == "__main__":
     os.makedirs(DATA_DIR, exist_ok=True)
     descargar_rocole()
     descargar_power()
+    descargar_power_diario()

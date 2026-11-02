@@ -32,7 +32,7 @@ Una página de texto (secciones 0 a 8) más tres anexos que no cuentan en la ext
 
 ## 4. Por qué NO es un reto resuelto
 
-El dato es crudo: RoCoLe entrega fotografías de campo con fondo e iluminación variables, clases desbalanceadas y una etiqueta ordinal, sin partición ni rasgos tabulares. El artículo no publica las fechas de toma, pero las 1.560 fotografías las conservan en sus metadatos EXIF (del 2019-04-09 al 2019-05-02), así que el cruce con el clima debe construirse desde ese metadato. La búsqueda de espejos del 2026-10-31 no encontró una réplica en kaggle.com; sí existen copias fuera de Kaggle (Roboflow Universe, Dataset Ninja), que no se usan, porque la descarga se hace desde el DOI de Mendeley.
+El dato es crudo: RoCoLe entrega fotografías de campo con fondo e iluminación variables, clases desbalanceadas y una etiqueta ordinal, sin partición ni rasgos tabulares. El artículo no publica las fechas de toma, pero las 1.560 fotografías las conservan en sus metadatos EXIF (del 2019-04-09 al 2019-05-02), así que el cruce con el clima debe construirse desde ese metadato. La búsqueda de espejos del 2026-11-02 encontró una réplica en Kaggle, de unos 406 MB, con las imágenes redimensionadas en tres carpetas. No se usa: nuestro `RoCoLe.zip` (2.245,6 MB) viene del DOI de Mendeley, y el contraste está en el anexo B.
 
 Hay trabajos públicos que clasifican RoCoLe con redes convolucionales, pero ninguno resuelve el problema de esta propuesta. Aquí el reto es elegir un umbral según el costo de cada error para el pequeño productor. En la Fase 2, además, se fusiona la hoja con el clima previo. Las evidencias están en el anexo B.
 
@@ -42,7 +42,7 @@ Hay trabajos públicos que clasifican RoCoLe con redes convolucionales, pero nin
 - **Paso a la Fase 2:** una CNN procesa la imagen completa y una LSTM o GRU procesa la serie diaria de NASA POWER de los días previos a cada toma; ambas ramas se fusionan para emitir la alerta.
 - **Clave de alineación (se marca una):**
   - [ ] Agregada, p. ej., (región, mes), con su salvedad de fuga de datos y de rasgo casi constante: no se usa, porque las fotografías traen la fecha de toma.
-  - [x] Por muestra, p. ej., (finca, semana): llave concreta (entidad + ventana) y fuente fechada y georreferenciada que la habilita: (sitio, día de toma) = (CIIDEA–ESPAM MFL, Calceta, Manabí, Ecuador; lat −0,8342, lon −80,1772; fecha EXIF de cada fotografía). El sitio lo publican los autores y la fecha sale del metadato EXIF de las 1.560 imágenes (del 2019-04-09 al 2019-05-02). Cada imagen se une con el clima diario de NASA POWER de ese día y con la humedad relativa media de los 14 días previos, calculada sin mirar el futuro. Salvedad: todas las imágenes vienen de un solo sitio y de un periodo de 24 días, así que la variabilidad climática es baja y se reporta como límite de la fusión en la Fase 2. Para evitar fuga, la partición se agrupa por planta (390 plantas verificadas en `RoCoLe-classes.xlsx`, cada una con cuatro imágenes —dos del haz (H) y dos del envés (E)— identificadas por el prefijo `C{n}P{m}` del nombre de archivo).
+  - [x] Por muestra, p. ej., (finca, semana): llave concreta (entidad + ventana) y fuente fechada y georreferenciada que la habilita: (sitio, día de toma) = (CIIDEA–ESPAM MFL, Calceta, Manabí, Ecuador; lat −0,8342, lon −80,1772; fecha EXIF de cada fotografía). El sitio lo publican los autores y la fecha sale del metadato EXIF de las 1.560 imágenes (del 2019-04-09 al 2019-05-02). Cada imagen se une con el clima diario de NASA POWER de ese día y con la humedad relativa media de los 14 días previos, calculada sin mirar el futuro. Salvedad: todas las imágenes vienen de un solo sitio y de solo cinco días de toma; el 76,2 % cae el 2019-04-10 y el 2019-04-11. El clima será casi constante en la Fase 2, y se reporta como límite de la fusión. La proporción con roya varía poco entre días (0,40 a 0,52; χ² = 7,9, gl = 4, p = 0,095, V de Cramér = 0,075), pero la severidad sí cambia, así que la fecha no entra como rasgo y el error se reporta por día. Para evitar fuga, la partición se agrupa por planta (390 plantas verificadas en `RoCoLe-classes.xlsx`, cada una con cuatro imágenes —dos del haz (H) y dos del envés (E)— identificadas por el prefijo `C{n}P{m}` del nombre de archivo).
 - **Prueba de acoplamiento (obligatoria):** diez filas reales en el anexo A.
 - **Si la modalidad aplanada es una serie temporal:** no aplica; la modalidad aplanada es la imagen.
 
@@ -89,7 +89,7 @@ Clave: (sitio, día de toma) = (CIIDEA–ESPAM MFL, fecha EXIF de la fotografía
 
 Las diez imágenes se eligieron al azar con semilla 42. El valor de RH2M de los 14 días previos coincide en las filas del 2019-04-10 y del 2019-05-01 (86,63 %); se verificó contra `nasa_power_ciidea_diario.csv` y es una coincidencia de los datos.
 
-Código o consulta que produjo las filas: secciones 4b y 5 del cuaderno `00_prueba_acoplamiento.ipynb`, con la consulta a la API diaria de NASA POWER (`/api/temporal/daily/point`, parámetros T2M, RH2M y PRECTOTCORR, comunidad AG).
+Código o consulta que produjo las filas: secciones 4b y 5 del cuaderno ejecutado (la sección 3b trae la tabla de imágenes por día de toma y clase) `00_prueba_acoplamiento.ipynb`, con la consulta a la API diaria de NASA POWER (`/api/temporal/daily/point`, parámetros T2M, RH2M y PRECTOTCORR, comunidad AG).
 
 ## Anexo B · Evidencias del test de procedencia
 
@@ -103,9 +103,19 @@ Código o consulta que produjo las filas: secciones 4b y 5 del cuaderno `00_prue
 | `nasa_power_ciidea_diario.csv` | https://power.larc.nasa.gov/api/temporal/daily/point | 2026-10-31 | `eabc2fd50a5a85a05cf6996402381fc2b64ad300771b4c55c09d99e4e6afdfbe` |
 
 2. **Descarga trazable:** RoCoLe se descargó desde la página del DOI en Mendeley Data (`RoCoLe.zip`, 2.245,6 MB) y el clima desde la API de NASA POWER; el cuaderno verifica las huellas. La búsqueda `grep -inE "kaggle|kagglehub|/kaggle/input" *.ipynb` se ejecuta sobre el cuaderno entregado y no debe devolver coincidencias.
-3. **Búsqueda declarada de espejos** (fecha 2026-10-31): sin coincidencias en kaggle.com para «RoCoLe». Copias fuera de Kaggle identificadas y no usadas: https://universe.roboflow.com/coffee-leaf-detection/rocole-xot5m y https://datasetninja.com/rocole.
+3. **Búsqueda declarada de espejos** (fecha 2026-11-02, búsqueda «RoCoLe» en kaggle.com): se encontró «RoCoLe: A Robusta Coffee Leaf Images Dataset», de Nirmal Sankalana, https://www.kaggle.com/datasets/nirmalsankalana/rocole-a-robusta-coffee-leaf-images-dataset. La búsqueda anterior, del 2026-10-31, lo había pasado por alto. Copias fuera de Kaggle, también no usadas: https://universe.roboflow.com/coffee-leaf-detection/rocole-xot5m y https://datasetninja.com/rocole.
 4. **Huella de crudeza** (antes de limpiar): `RoCoLe-classes.xlsx`, 1.560 × 3, 0 % de faltantes. Las exportaciones originales de Labelbox tienen más faltantes: `RoCoLE-csv.csv`, 1.560 × 18, 22,17 %; `RoCoLE-json.json`, 1.560 × 19, 21,0 %. Balance de la etiqueta: 791 sanas, 344 roya nivel 1, 166 nivel 2, 62 nivel 3, 30 nivel 4 y 167 ácaro rojo, verificado en el cuaderno. Las 1.560 imágenes traen fecha EXIF y ninguna trae GPS.
-5. **Contraste con el espejo** (si existe): no aplica, porque no se encontró una réplica en Kaggle.
+5. **Contraste con el espejo:** nuestro archivo es el del productor primario y no el del espejo.
+
+| Rasgo | Productor primario (Mendeley Data) | Espejo en Kaggle |
+| --- | --- | --- |
+| Archivo y tamaño | `RoCoLe.zip`, 2.245.588.288 bytes (2.245,6 MB) | Versión 1, 406.614.464 bytes (unos 406 MB) |
+| Huella SHA-256 | `31daa765fb0cc27d4b9b897fa6350aacf0087ee5771d3c7599d2ac7041b866ff` | No se descargó |
+| Contenido | Fotos originales con EXIF, `RoCoLe-classes.xlsx` y exportaciones de Labelbox | Fotos redimensionadas en tres carpetas: sana, roya y ácaro rojo |
+| Licencia | CC BY 4.0 | MIT, declarada por quien subió la copia |
+| Fecha | 2019 (versión 2 del DOI) | Subido el 2025-01-25 |
+
+La diferencia de tamaño y el redimensionado indican que el espejo no conserva los archivos originales. Por eso la fecha EXIF de la clave solo es confiable en el archivo del DOI.
 
 ## Anexo C · Checklist de protección de datos personales (uno por fuente)
 
@@ -169,9 +179,9 @@ Regla de la Fase 1: sin personas identificables. Solo se usan datos públicos, a
 
 ### J. Publicación del repositorio (Ley, art. 4 lit. f)
 
-- [x] El repositorio es privado y compartido con el docente, o es público y no contiene datos personales y la licencia de los datos permite redistribuirlos. → Repositorio privado compartido con el docente.
-- [x] Si los datos no se pueden redistribuir, el repositorio trae el script de descarga desde la fuente primaria; la carpeta de datos va en `.gitignore`. → La carpeta `datos/` va en `.gitignore` y el repositorio trae `scripts/descargar_datos.py`.
-- [x] Las salidas del cuaderno (`df.head()`, ejemplos de imágenes, capturas) no muestran registros con datos personales.
+- [x] El repositorio es privado y compartido con el docente, o es público y no contiene datos personales y la licencia de los datos permite redistribuirlos. → El repositorio es público (https://github.com/Jagaba2507/centinela-cafe-MLP) y no contiene datos personales. No redistribuye las imágenes ni las anotaciones: la carpeta `datos/` va en `.gitignore`.
+- [x] Si los datos no se pueden redistribuir, el repositorio trae el script de descarga desde la fuente primaria; la carpeta de datos va en `.gitignore`. → La carpeta `datos/` va en `.gitignore` y `scripts/descargar_datos.py` descarga RoCoLe del DOI.
+- [x] Las salidas del cuaderno (`df.head()`, ejemplos de imágenes, capturas) no muestran registros con datos personales. → El cuaderno solo carga `RoCoLe-classes.xlsx` y elimina cualquier columna del anotador. De las exportaciones de Labelbox solo imprime la huella SHA-256.
 
 ---
 
@@ -235,14 +245,14 @@ Regla de la Fase 1: sin personas identificables. Solo se usan datos públicos, a
 
 ### J. Publicación del repositorio (Ley, art. 4 lit. f)
 
-- [x] El repositorio es privado y compartido con el docente, o es público y no contiene datos personales y la licencia de los datos permite redistribuirlos. → Repositorio privado compartido con el docente.
-- [x] Si los datos no se pueden redistribuir, el repositorio trae el script de descarga desde la fuente primaria; la carpeta de datos va en `.gitignore`. → El cuaderno regenera el CSV desde la API.
+- [x] El repositorio es privado y compartido con el docente, o es público y no contiene datos personales y la licencia de los datos permite redistribuirlos. → El repositorio es público y la serie de NASA POWER no contiene datos personales. El CSV no se sube: se regenera desde la API.
+- [x] Si los datos no se pueden redistribuir, el repositorio trae el script de descarga desde la fuente primaria; la carpeta de datos va en `.gitignore`. → `scripts/descargar_datos.py` y el cuaderno descargan la serie mensual y la diaria desde la API.
 - [x] Las salidas del cuaderno (`df.head()`, ejemplos de imágenes, capturas) no muestran registros con datos personales.
 
 **Declaración.** Lo consignado en este checklist es verdadero y se revisó para cada fuente de la Propuesta.
 
 | Integrante | Firma | Fecha (AAAA-MM-DD) |
 | --- | --- | --- |
-| | | |
-| | | |
-| | | |
+| Jaime Andres Garcia Barros | | |
+| Adrian Felipe Grateron Ramirez | | |
+| Jhonatan Smith Doncel Murillo | | |
