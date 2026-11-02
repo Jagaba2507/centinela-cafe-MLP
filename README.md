@@ -7,21 +7,21 @@ Una página de texto (secciones 0 a 8) más tres anexos que no cuentan en la ext
 | Campo | Detalle |
 | --- | --- |
 | Título del proyecto | Centinela del Café: alerta temprana de roya en hojas de café robusta |
-| Integrantes | Jaime Andres Garcia Barros, Adrian Felipe Grateron Ramirez, Jhonatan Smith Doncel Murillo|
-| Fecha | 2026-10-31 |
-| Versión | v1 en la Fase 1 |                                                     
+| Integrantes | Jaime Andres Garcia Barros, Adrian Felipe Grateron Ramirez, Jhonatan Smith Doncel Murillo |
+| Fecha | 2026-11-02 |
+| Versión | v1 en la Fase 1, corregida según los ajustes del docente |
 
 ## 1. Problema, cliente y objetivo binario
 
-- **Evento de riesgo y cliente:** presencia de roya (*Hemileia vastatrix*) en hojas de café. El cliente son los técnicos de extensión rural que acompañan a pequeños productores de café robusta.
-- **Impacto:** una roya detectada tarde reduce la cosecha, mientras que una falsa alarma lleva al productor a gastar en fungicidas que no necesita.
-- **Objetivo binario:** «hoja con roya: sí/no». La clase positiva agrupa los cuatro niveles de severidad de la escala OIRSA (1–5 %, 6–20 %, 21–50 % y más del 50 % del área afectada); la negativa es «sana». Se agrupan todos los niveles porque omitir el nivel 1 es el error más costoso: es la etapa en la que todavía se puede contener el brote. Se pierde la información ordinal de severidad, que se retoma en la Fase 2. Las 167 imágenes con ácaro rojo se excluyen de la Fase 1, porque corresponden a otra plaga y no a la ausencia de roya.
+- **Evento de riesgo y cliente:** roya (*Hemileia vastatrix*) en hojas de café, para los técnicos de extensión que acompañan a pequeños productores de robusta.
+- **Impacto:** una roya detectada tarde reduce la cosecha; una falsa alarma lleva a gastar en fungicida innecesario.
+- **Objetivo binario:** «hoja con roya: sí/no». La clase positiva agrupa los cuatro niveles de severidad y la negativa es «sana». Omitir el nivel 1 es el error más costoso, porque es cuando aún se contiene el brote. Se pierde la severidad ordinal, que vuelve en la Fase 2, y se excluyen las 167 hojas con ácaro rojo, que es otra plaga.
 
 ## 2. Las dos modalidades del sistema completo
 
-- **Rama de imagen:** fotografías de campo del haz y el envés de hojas de café robusta. Se tomaron con la cámara de 5 MP de un teléfono inteligente, a 200–300 mm de distancia. Aportan el color, la textura y la distribución espacial de las pústulas.
-- **Rama temporal:** temperatura a 2 m (T2M), humedad relativa a 2 m (RH2M) y precipitación corregida (PRECTOTCORR), con frecuencia diaria y mensual. Provienen de NASA POWER, que combina el reanálisis MERRA-2 con observaciones satelitales en celdas de 0,5° × 0,625°.
-- **Pregunta de control, «¿La imagen contiene algo que un número no contenga?»:** sí. La imagen muestra dónde y cuánto daño tiene cada hoja. La serie climática solo describe las condiciones del sitio, iguales para todas las hojas de una misma ventana. Son dos instrumentos físicamente independientes, una cámara y un sistema de reanálisis satelital, y ninguno se deriva del otro.
+- **Rama de imagen:** fotos de campo del haz y el envés de la hoja, tomadas con la cámara de 5 MP de un teléfono. Aportan el color, la textura y la ubicación de las pústulas.
+- **Rama temporal:** T2M, RH2M y PRECTOTCORR diarias y mensuales de NASA POWER, que combina el reanálisis MERRA-2 con observaciones satelitales.
+- **Pregunta de control, «¿La imagen contiene algo que un número no contenga?»:** sí, dónde y cuánto daño tiene cada hoja. El clima solo describe el sitio y el día. Son una cámara y un reanálisis satelital, y ninguno se deriva del otro.
 
 ## 3. Fuentes (con enlaces y licencia)
 
@@ -32,33 +32,34 @@ Una página de texto (secciones 0 a 8) más tres anexos que no cuentan en la ext
 
 ## 4. Por qué NO es un reto resuelto
 
-El dato es crudo: RoCoLe entrega fotografías de campo con fondo e iluminación variables, clases desbalanceadas y una etiqueta ordinal, sin partición ni rasgos tabulares. El artículo no publica las fechas de toma, pero las 1.560 fotografías las conservan en sus metadatos EXIF (del 2019-04-09 al 2019-05-02), así que el cruce con el clima debe construirse desde ese metadato. La búsqueda de espejos del 2026-11-02 encontró una réplica en Kaggle, de unos 406 MB, con las imágenes redimensionadas en tres carpetas. No se usa: nuestro `RoCoLe.zip` (2.245,6 MB) viene del DOI de Mendeley, y el contraste está en el anexo B.
+RoCoLe entrega fotos de campo con fondo e iluminación variables, clases desbalanceadas y etiqueta ordinal, sin partición ni rasgos tabulares. La fecha de toma no está publicada, pero sí en el EXIF de las 1.560 fotos. La búsqueda del 2026-11-02 halló un espejo en Kaggle de unos 406 MB; nuestro `RoCoLe.zip` (2.245,6 MB) viene del DOI y no coincide con él (anexo B).
 
-Hay trabajos públicos que clasifican RoCoLe con redes convolucionales, pero ninguno resuelve el problema de esta propuesta. Aquí el reto es elegir un umbral según el costo de cada error para el pequeño productor. En la Fase 2, además, se fusiona la hoja con el clima previo. Las evidencias están en el anexo B.
+Hay trabajos que clasifican RoCoLe con redes convolucionales, pero ninguno elige el umbral según el costo de cada error para el productor. Tampoco fusionan la hoja con el clima previo a la toma, que es la meta de la Fase 2.
 
 ## 5. Plan de la Fase 1, clave de alineación y prueba de acoplamiento
 
-- **Modalidad que se modela en la Fase 1 (aplanada a tabla):** la imagen, resumida por hoja en rasgos de color: media y desviación de los canales R, G y B y de H, S y V, más la proporción de píxeles en el rango amarillo-naranja de las pústulas.
-- **Paso a la Fase 2:** una CNN procesa la imagen completa y una LSTM o GRU procesa la serie diaria de NASA POWER de los días previos a cada toma; ambas ramas se fusionan para emitir la alerta.
+- **Modalidad que se modela en la Fase 1 (aplanada a tabla):** la imagen, resumida en la media y la desviación de R, G, B, H, S y V, más la proporción de píxeles amarillo-naranja.
+- **Paso a la Fase 2:** una CNN procesa la imagen y una LSTM o GRU la serie diaria previa a cada toma; luego se fusionan.
 - **Clave de alineación (se marca una):**
-  - [ ] Agregada, p. ej., (región, mes), con su salvedad de fuga de datos y de rasgo casi constante: no se usa, porque las fotografías traen la fecha de toma.
-  - [x] Por muestra, p. ej., (finca, semana): llave concreta (entidad + ventana) y fuente fechada y georreferenciada que la habilita: (sitio, día de toma) = (CIIDEA–ESPAM MFL, Calceta, Manabí, Ecuador; lat −0,8342, lon −80,1772; fecha EXIF de cada fotografía). El sitio lo publican los autores y la fecha sale del metadato EXIF de las 1.560 imágenes (del 2019-04-09 al 2019-05-02). Cada imagen se une con el clima diario de NASA POWER de ese día y con la humedad relativa media de los 14 días previos, calculada sin mirar el futuro. Salvedad: todas las imágenes vienen de un solo sitio y de solo cinco días de toma; el 76,2 % cae el 2019-04-10 y el 2019-04-11. El clima será casi constante en la Fase 2, y se reporta como límite de la fusión. La proporción con roya varía poco entre días (0,40 a 0,52; χ² = 7,9, gl = 4, p = 0,095, V de Cramér = 0,075), pero la severidad sí cambia, así que la fecha no entra como rasgo y el error se reporta por día. Para evitar fuga, la partición se agrupa por planta (390 plantas verificadas en `RoCoLe-classes.xlsx`, cada una con cuatro imágenes —dos del haz (H) y dos del envés (E)— identificadas por el prefijo `C{n}P{m}` del nombre de archivo).
+  - [ ] Agregada, p. ej., (región, mes), con su salvedad de fuga de datos y de rasgo casi constante: no se usa, porque las fotos traen la fecha de toma.
+  - [x] Por muestra, p. ej., (finca, semana): llave concreta (entidad + ventana) y fuente fechada y georreferenciada que la habilita: (sitio, día de toma), con el sitio CIIDEA–ESPAM MFL (lat −0,8342, lon −80,1772) y la fecha EXIF de cada foto. Cada imagen se une con el clima diario de ese día y con la humedad media de los 14 días previos, sin mirar el futuro. Salvedad: las fotos caen en cinco días, y el 76,2 % entre el 10 y el 11 de abril de 2019. Por eso el clima será casi constante en la Fase 2.
+  - La proporción con roya no depende del día (χ² = 7,9, p = 0,095; cuaderno, sección 3b), pero la severidad sí cambia. Por eso la fecha no entra como rasgo y el error se reporta por día. La partición se agrupa por planta (390 plantas, prefijo `C{n}P{m}`) para evitar fuga.
 - **Prueba de acoplamiento (obligatoria):** diez filas reales en el anexo A.
 - **Si la modalidad aplanada es una serie temporal:** no aplica; la modalidad aplanada es la imagen.
 
 ## 6. Línea base comprometida
 
-- **Clase mayoritaria:** exactitud y *recall* de la clase de riesgo en el conjunto de prueba (el *recall* vale 0 cuando la clase mayoritaria es «sin riesgo»). Con los conteos publicados (791 sanas y 602 con roya), la clase mayoritaria es «sana», con una exactitud esperada cercana a 0,57 y un *recall* de 0.
-- **Escalar crudo** (solo si la modalidad aplanada resume un escalar): la modalidad aplanada es un vector de rasgos, no un escalar. Como referencia adicional, se reporta la proporción de píxeles amarillo-naranja usada sola, con un umbral elegido en validación.
+- **Clase mayoritaria:** exactitud y *recall* de la clase de riesgo en prueba. Con 791 sanas y 602 con roya, la mayoritaria es «sana»: exactitud cercana a 0,57 y *recall* de 0.
+- **Escalar crudo** (solo si la modalidad aplanada resume un escalar): no aplica, porque es un vector de rasgos. Como referencia extra se reporta la proporción amarillo-naranja sola, con umbral elegido en validación.
 - La partición, la semilla y estas cifras se conservan: son el punto de comparación de la Fase 2.
 
 ## 7. Riesgos éticos y protección de datos
 
 | Riesgo | Daño para el cliente | Mitigación |
 | --- | --- | --- |
-| Sesgo de muestreo o representatividad | Todas las hojas vienen de un solo sitio en Ecuador, de café robusta y con una sola cámara. En Colombia predomina el café arábica, así que el modelo podría fallar en fincas colombianas. | Declarar el alcance en el informe, reportar el error por nivel de severidad y no recomendar su uso en arábica sin validarlo con imágenes locales. |
-| Falsa alarma | El productor aplica fungicida sin necesidad, con costo económico y ambiental. | La alerta pide una verificación en campo del técnico antes de aplicar, y el umbral se ajusta en validación según el costo de cada error. |
-| Alarma omitida | La roya avanza sin control y reduce la cosecha. | Priorizar el *recall* de la clase «con roya» al elegir el umbral en validación y reportar aparte el *recall* del nivel 1. |
+| Sesgo de muestreo o representatividad | Las hojas vienen de un solo sitio en Ecuador, de robusta y con una sola cámara. El modelo podría fallar en el arábica colombiano. | Declarar el alcance, reportar el error por nivel de severidad y no usarlo en arábica sin validarlo con imágenes locales. |
+| Falsa alarma | Fungicida aplicado sin necesidad, con costo económico y ambiental. | El técnico verifica en campo antes de aplicar, y el umbral se ajusta en validación según el costo de cada error. |
+| Alarma omitida | La roya avanza sin control y reduce la cosecha. | Priorizar el *recall* de «con roya» al fijar el umbral y reportar aparte el del nivel 1. |
 
 El checklist de protección de datos va en el anexo C, uno por fuente.
 
@@ -104,7 +105,7 @@ Código o consulta que produjo las filas: secciones 4b y 5 del cuaderno ejecutad
 
 2. **Descarga trazable:** RoCoLe se descargó desde la página del DOI en Mendeley Data (`RoCoLe.zip`, 2.245,6 MB) y el clima desde la API de NASA POWER; el cuaderno verifica las huellas. La búsqueda `grep -inE "kaggle|kagglehub|/kaggle/input" *.ipynb` se ejecuta sobre el cuaderno entregado y no debe devolver coincidencias.
 3. **Búsqueda declarada de espejos** (fecha 2026-11-02, búsqueda «RoCoLe» en kaggle.com): se encontró «RoCoLe: A Robusta Coffee Leaf Images Dataset», de Nirmal Sankalana, https://www.kaggle.com/datasets/nirmalsankalana/rocole-a-robusta-coffee-leaf-images-dataset. La búsqueda anterior, del 2026-10-31, lo había pasado por alto. Copias fuera de Kaggle, también no usadas: https://universe.roboflow.com/coffee-leaf-detection/rocole-xot5m y https://datasetninja.com/rocole.
-4. **Huella de crudeza** (antes de limpiar): `RoCoLe-classes.xlsx`, 1.560 × 3, 0 % de faltantes. Las exportaciones originales de Labelbox tienen más faltantes: `RoCoLE-csv.csv`, 1.560 × 18, 22,17 %; `RoCoLE-json.json`, 1.560 × 19, 21,0 %. Balance de la etiqueta: 791 sanas, 344 roya nivel 1, 166 nivel 2, 62 nivel 3, 30 nivel 4 y 167 ácaro rojo, verificado en el cuaderno. Las 1.560 imágenes traen fecha EXIF y ninguna trae GPS.
+4. **Huella de crudeza** (antes de limpiar): `RoCoLe-classes.xlsx`, 1.560 × 3, 0 % de faltantes. Las exportaciones de Labelbox no se cargan, porque traen el correo del anotador. Balance de la etiqueta: 791 sanas, 344 roya nivel 1, 166 nivel 2, 62 nivel 3, 30 nivel 4 y 167 ácaro rojo, verificado en el cuaderno. Las 1.560 imágenes traen fecha EXIF y ninguna trae GPS.
 5. **Contraste con el espejo:** nuestro archivo es el del productor primario y no el del espejo.
 
 | Rasgo | Productor primario (Mendeley Data) | Espejo en Kaggle |
