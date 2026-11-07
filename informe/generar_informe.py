@@ -78,41 +78,42 @@ E += [P("Centinela del Café: línea base con un perceptrón multicapa para aler
 
 # ---------------- 1 ----------------
 E += [P("1. Problema y cliente", h1),
-      P("La roya del café (<i>Hemileia vastatrix</i>) es un hongo que reduce la cosecha; en sus primeras etapas cubre "
-        "una fracción mínima de la hoja y pasa inadvertida. El <b>cliente</b> son los técnicos de extensión rural que "
-        "acompañan a pequeños productores de café robusta: necesitan saber qué hojas revisar primero. El sistema responde "
-        "una pregunta binaria, <b>«¿esta hoja tiene roya?»</b>: la clase positiva agrupa los cuatro niveles de severidad "
-        "porque omitir el nivel 1 es el error más costoso (es cuando el brote aún se contiene), y se excluyen las hojas "
-        "con ácaro rojo, que es otra plaga. Para el cliente, un <b>falso negativo</b> deja avanzar la roya y un <b>falso "
-        "positivo</b> genera una visita y, en el peor caso, fungicida innecesario. Esta fase entrega una línea base con un "
-        "MLP sobre rasgos tabulares de la imagen; la Fase 2 la reemplazará por una CNN y la fusionará con el clima.")]
+      P("En pocas palabras: el sistema le dice al técnico qué hojas de café revisar primero porque podrían tener roya.", lead),
+      P("La roya del café (<i>Hemileia vastatrix</i>) es un hongo que reduce la cosecha. Al inicio cubre una parte "
+        "mínima de la hoja y pasa inadvertida."),
+      P("El <b>cliente</b> son los técnicos de extensión rural que acompañan a pequeños productores de café robusta. "
+        "Para ellos, una roya detectada tarde es cosecha perdida. Una falsa alarma es una visita o un fungicida "
+        "innecesario."),
+      P("El modelo responde una sola pregunta: <b>«¿esta hoja tiene roya?»</b>. La respuesta «sí» agrupa los cuatro "
+        "niveles de severidad, porque omitir el nivel 1 es el error más caro. Las hojas con ácaro rojo se excluyen "
+        "porque son otra plaga."),
+      P("Esta fase entrega una línea base con un perceptrón multicapa (MLP) sobre rasgos numéricos de cada foto. En la "
+        "Fase 2 la reemplazará una red convolucional (CNN) sobre la imagen, combinada con datos de clima.")]
 
 # ---------------- 2 ----------------
 E += [P("2. Datos", h1),
-      P(f"En pocas palabras: cada foto de hoja se resume en 19 números de color y manchas, y las fotos se separan de "
-        f"modo que ninguna planta aparezca a la vez en el aprendizaje y en la evaluación.", lead),
-      P(f"Se usa RoCoLe v2 (Parraga-Alava et al., 2019a, 2019b; CC BY 4.0), descargado del DOI del productor primario "
-        f"(no del espejo de Kaggle): {miles(H['fotos_totales'])} fotos de campo de {H['plantas']} plantas de un único "
-        f"sitio (CIIDEA, ESPAM MFL, Ecuador), tomadas con {H['celulares']} celulares en {H['dias_toma']} días. Tras "
-        f"excluir {H['fotos_excluidas_acaro']} hojas con ácaro rojo quedan {miles(H['fotos_modelo'])}: {H['sanas']} sanas "
-        f"({pct(H['sanas']/H['fotos_modelo'])}) y {H['roya']} con roya. La exportación de Labelbox incluye el correo del "
-        "anotador; ese campo se descarta al cargar y no aparece en ninguna salida (Ley 1581 de 2012)."),
-      P("<b>Aplanamiento de la modalidad imagen.</b> Cada foto se recorta con el polígono de la hoja anotado en RoCoLe "
-        "(sin máscara, el suelo domina los promedios) y se resume en 19 rasgos: media y desviación de R, G, B, H, S y V; "
-        "proporción de píxeles amarillo-naranja (pústula) y marrones (necrosis); índice ExG; ejes a* y b* de CIELAB; y "
-        "dos medidas de textura. Se verificó que las coordenadas del polígono corresponden a los píxeles sin aplicar la "
-        "rotación EXIF."),
-      P(f"<b>EDA y decisiones.</b> No hay faltantes; las escalas van de centésimas a cientos, por lo que se estandariza "
-        f"con un escalador ajustado solo con entrenamiento. Los atípicos (IQR) se concentran en roya avanzada y se "
-        f"conservan por ser biológicos. Hay {R['pares_alta_correlacion']} pares de rasgos con |ρ| > 0,9, que se "
-        f"conservan. La clase no depende del día (V de Cramér = {n(conf['dia']['V_cramer'],3)}, p = "
-        f"{n(conf['dia']['p'],3)}) ni del celular (V = {n(conf['celular']['V_cramer'],3)}); aun así, día, celular y cara "
-        f"no entran como rasgos y el error se reporta por día. Se hallaron {H['fotos_sha_repetido']} fotos con huella "
-        f"SHA-256 repetida y {H['pares_casi_duplicados']} pares casi idénticos (dHash), incluso entre plantas distintas. "
-        f"Por eso la partición 70/15/15 es <b>estratificada y agrupada</b> por planta ∪ duplicados ({H['grupos']} grupos): "
+      P("En pocas palabras: cada foto se resume en 19 números de color y manchas, y ninguna planta aparece a la vez "
+        "en el aprendizaje y en la evaluación.", lead),
+      P(f"Los datos son RoCoLe v2 (Parraga-Alava et al., 2019a, 2019b; licencia CC BY 4.0), descargados del DOI del "
+        f"productor y no del espejo de Kaggle. Son {miles(H['fotos_totales'])} fotos de campo de {H['plantas']} plantas, "
+        f"tomadas en un solo sitio de Ecuador con {H['celulares']} celulares en {H['dias_toma']} días."),
+      P(f"Sin las {H['fotos_excluidas_acaro']} hojas con ácaro rojo quedan {miles(H['fotos_modelo'])} fotos: "
+        f"{H['sanas']} sanas ({pct(H['sanas']/H['fotos_modelo'])}) y {H['roya']} con roya. Las anotaciones incluyen el "
+        f"correo de quien etiquetó; ese campo se borra al cargar (Ley 1581 de 2012)."),
+      P("<b>De foto a tabla.</b> Cada foto se recorta con el contorno de la hoja anotado en RoCoLe; sin ese recorte, el "
+        "suelo dominaría los promedios. Luego se calculan 19 rasgos: color (RGB, HSV y CIELAB), proporción de píxeles "
+        "con tono de pústula o de necrosis, verdor y textura."),
+      P(f"<b>Hallazgos y decisiones.</b> No hay faltantes. Las escalas van de centésimas a cientos, así que se "
+        f"estandarizan con un escalador ajustado solo con el entrenamiento. Los valores atípicos son roya avanzada y se "
+        f"conservan."),
+      P(f"La clase casi no depende del día (V de Cramér = {n(conf['dia']['V_cramer'],3)}) ni del celular "
+        f"(V = {n(conf['celular']['V_cramer'],3)}). Aun así, ninguno de los dos entra al modelo, y el error se reporta "
+        f"por día."),
+      P(f"Hay {H['fotos_sha_repetido']} fotos repetidas, en {H['pares_casi_duplicados']} pares que caen en plantas "
+        f"distintas. Por eso la partición 70/15/15 se agrupa por planta y por copia ({H['grupos']} grupos). Quedan "
         f"{part['entrenamiento']['fotos']} fotos de entrenamiento, {part['validacion']['fotos']} de validación y "
-        f"{part['prueba']['fotos']} de prueba, sin ningún grupo compartido."),
-      figura("eda_distribuciones.png", 12.5, "Figura 1. Distribución de los rasgos por clase (ordenados por |d de Cohen|).")]
+        f"{part['prueba']['fotos']} de prueba."),
+      figura("eda_distribuciones.png", 12, "Figura 1. Distribución de cada rasgo en hojas sanas y con roya.")]
 
 # ---------------- 3 ----------------
 filas_c = [["Corrida", "Ocultas", "Dropout / L2", "N entren.", "Época mín. val", "Pérdida mín. val",
@@ -126,88 +127,89 @@ for c in R["seleccion_modelo"]:
     filas_s.append([c["candidato"] + (" (elegido)" if c["elegido"] else ""), c["ocultas"], c["parametros"],
                     n(c["perdida_min_val"], 4), c["epoca_min_val"], c["costo_val"], n(c["auc_val"]),
                     "sí" if c["empate_practico"] else "no"])
+sel = {c["candidato"]: c for c in R["seleccion_modelo"]}
+eleg = next(c for c in R["seleccion_modelo"] if c["elegido"])
+menor_perd = min(R["seleccion_modelo"], key=lambda c: c["perdida_min_val"])
+r0 = corr["R0_base"]; r3 = corr["R3_red_pequena"]
 E += [P("3. Modelo y entrenamiento", h1),
-      P(f"En pocas palabras: se usó una red neuronal pequeña que convierte esos 19 números en una probabilidad de roya; "
-        f"se probó qué tamaño conviene y se comprobó que, si se le dan pocos datos, memoriza en lugar de aprender.", lead),
-      P("El MLP, escrito en PyTorch, apila bloques <i>Linear → ReLU → Dropout</i> (al menos dos capas ocultas) y "
-        "termina en <i>Linear(k, 1)</i>, que devuelve un <b>logit</b>; la sigmoide la aplica <i>BCEWithLogitsLoss</i> "
-        "en el entrenamiento y <i>torch.sigmoid</i> en la evaluación, de modo que no hay doble sigmoide. La ReLU aporta la "
-        "no linealidad: sin ella, las capas colapsan en una sola transformación afín y la frontera sería un hiperplano. "
-        "Aquí importa porque la roya no mueve un solo rasgo de forma monótona: el nivel 1 tiene poca lesión amarilla pero "
-        "más contraste local, y el nivel 4 mucha lesión y menos verdor. El bucle es explícito (forward → pérdida → "
-        "zero_grad → backward → step), con Adam, lote completo, semilla 42 en todas las librerías, puntos de control cada "
-        "10 épocas y restauración del estado con menor pérdida de validación."),
-      P(f"La corrida base (R0: (16, 8), 50 épocas, lr = 0,01) reduce ambas pérdidas sin sobreajustar. Para elegir la "
-        f"capacidad se entrenaron (8, 4), (16, 8) y (64, 32) con Dropout 0,2 y parada temprana, y se aplicó una regla de "
-        f"<b>eficiencia</b> en validación: entre los modelos a menos del 2 % de la mejor pérdida y del 5 % del mejor "
-        f"costo 5·FN + FP, gana el de menos parámetros (Tabla 1). {R['nota_seleccion']} Para <b>inducir sobreajuste</b> "
-        f"se redujo el entrenamiento a {r1['n_train']} fotos y se "
-f"usó una red {r1['ocultas']} sin regularización durante {r1['epocas_ejecutadas']} épocas (R1): la validación tocó su mínimo en la época "
-        f"{r1['epoca_min_val']} y luego subió mientras el entrenamiento seguía bajando (brecha final "
-        f"{n(r1['brecha_final'],3)}). Las correcciones R2 (Dropout 0,5), R3 (red (16, 8)) y R4 (L2 + Dropout 0,3), todas "
-        "con parada temprana, se comparan en la Tabla 2 y la Figura 2."),
+      P("En pocas palabras: una red neuronal pequeña convierte los 19 números en una probabilidad de roya. Con pocos "
+        "datos, la red memoriza en lugar de aprender, y eso se puede corregir.", lead),
+      P("El MLP está escrito en PyTorch. Tiene capas <i>Linear → ReLU → Dropout</i> y termina en <i>Linear(k, 1)</i>, "
+        "que devuelve un <b>logit</b>. La sigmoide la aplica <i>BCEWithLogitsLoss</i> al entrenar, así que no hay doble "
+        "sigmoide."),
+      P("La ReLU aporta la no linealidad: sin ella, las capas se reducen a una sola transformación lineal. Aquí hace "
+        "falta, porque el nivel 1 tiene poca lesión pero más contraste, y el nivel 4 mucha lesión y menos verde."),
+      P("El bucle sigue el orden del curso: forward, pérdida, zero_grad, backward y step. Usa Adam, lote completo y "
+        "semilla 42. Al terminar, restaura la época con menor pérdida de validación."),
+      P(f"La corrida base R0 ((16, 8), 50 épocas) tocó su mínimo de validación en la época {r0['epoca_min_val']}. "
+        f"Después la validación subió mientras el entrenamiento bajaba: incluso la red de referencia empieza a "
+        f"memorizar."),
+      P(f"Para elegir el tamaño se probaron tres redes (Tabla 1). Ganó <b>{eleg['ocultas']}</b> por tener el menor "
+        f"costo de errores en validación ({eleg['costo_val']}). La red {menor_perd['ocultas']} tuvo algo menos de "
+        f"pérdida, pero más errores costosos ({menor_perd['costo_val']}) y {miles(menor_perd['parametros'])} parámetros "
+        f"frente a {eleg['parametros']}."),
+      P(f"Para provocar el sobreajuste, R1 usó {r1['n_train']} fotos y una red {r1['ocultas']} sin regularizar. La "
+        f"validación tocó su mínimo en la época {r1['epoca_min_val']} y terminó en {n(R['verificacion_sobreajuste'][-1]['perdida_val_final'],2)} "
+        f"en la época {r1['epocas_ejecutadas']}. De las tres correcciones (Tabla 2, Figura 2), la mejor fue reducir la "
+        f"red (R3): mínimo en la época {r3['epoca_min_val']} y la menor pérdida."),
       tabla(filas_s, [2.4, 1.6, 1.8, 2.2, 1.8, 2.0, 1.6, 1.4]),
       P("Tabla 1. Selección del modelo final en validación.", pie),
       tabla(filas_c, [2.6, 1.5, 1.7, 1.4, 1.7, 1.9, 1.9, 1.7]),
-      P("Tabla 2. Corridas. La brecha es pérdida de validación menos pérdida de entrenamiento.", pie),
-      figura("curvas_regularizacion.png", 13.5, "Figura 2. Pérdida de validación del sobreajuste (R1) frente a tres "
-             "correcciones; el punto marca el mínimo de cada corrida.")]
+      P("Tabla 2. Corridas. La brecha es la pérdida de validación menos la de entrenamiento.", pie),
+      figura("curvas_regularizacion.png", 13, "Figura 2. Pérdida de validación del sobreajuste (R1) y de sus tres "
+             "correcciones; el punto marca el mínimo de cada una.")]
 
 # ---------------- 4 ----------------
 filas_m = [["Modelo (prueba)", "Exactitud", "Precisión roya", "Recall roya", "F1 roya", "Recall sana", "AUC", "FN", "FP"]]
 for m in (mf, m05, mesc, mmay):
     filas_m.append([m["modelo"], n(m["exactitud"]), n(m["precision_roya"]), n(m["recall_roya"]), n(m["f1_roya"]),
                     n(m["recall_sana"]), n(m["auc"]), int(m["FN"]), int(m["FP"])])
-sev_txt = "; ".join(f"{k.replace(' (recall)','')}: {n(v['recall_o_tasa_alerta'],2)} ({int(v['detectadas'])}/{int(v['fotos'])})"
-                    for k, v in sev.items() if k.startswith("roya"))
 roya_sev = {k: v for k, v in sev.items() if k.startswith("roya")}
-peor = min(roya_sev, key=lambda k: roya_sev[k]["recall_o_tasa_alerta"]).replace(" (recall)", "")
+peor = min(roya_sev, key=lambda k: roya_sev[k]["recall_o_tasa_alerta"])
 fp_rate = sev.get("sana (tasa de FP)", {}).get("recall_o_tasa_alerta")
+cv = {c["modelo"].split(" ")[0]: c for c in R["comparacion_val"]}
+c_mlp = R["comparacion_val"][0]; c_esc = R["comparacion_val"][1]
 E += [P("4. Resultados y errores", h1),
-      P(f"En pocas palabras: en hojas nuevas, el modelo detectó {int(mf['VP'])} de {int(mf['VP'] + mf['FN'])} hojas con roya "
-        f"y dio {int(mf['FP'])} falsas alarmas en {int(mf['FP'] + mf['VN'])} hojas sanas; una regla simple de color rinde igual.", lead),
-      P(f"El umbral se eligió en validación minimizando 5·FN + FP (costo {R['costo_val_umbral']} frente a "
-        f"{R['costo_val_05']} con 0,5), resultando <b>u = {n(u,2)}</b>. La prueba se evaluó una sola vez con ese umbral "
-        f"(Tabla 3). El MLP alcanza un <i>recall</i> de roya de <b>{n(mf['recall_roya'])}</b> con precisión "
-        f"{n(mf['precision_roya'])} y AUC {n(mf['auc'])}, frente a la clase mayoritaria (exactitud {n(mmay['exactitud'])}, "
-        f"<i>recall</i> 0) y al escalar crudo amarillo-naranja (<i>recall</i> {n(mesc['recall_roya'])}, exactitud "
-        f"{n(mesc['exactitud'])}, {int(mesc['FP'])} falsas alarmas)."),
-      P(f"<b>¿Le gana el MLP a la regla de color?</b> {R['lectura_linea_base']} Es decir, con 19 rasgos promediados el MLP "
-        f"no supera a la mejor variable sola: la señal útil está casi entera en la presencia de píxeles color pústula. "
-        f"Esa variable está muy sesgada ({pct(R['sesgo_pct_amarillo']['ceros_pct'],0)} de ceros, asimetría "
-        f"{n(R['sesgo_pct_amarillo']['asimetria'],1)}), y estandarizarla deja casi iguales los valores pequeños que separan "
-        f"una hoja sana de una con roya de nivel 1. No se corrigió aquí porque la prueba ya se había usado."),
+      P(f"En pocas palabras: en hojas nuevas, el modelo detectó {int(mf['VP'])} de {int(mf['VP'] + mf['FN'])} hojas con "
+        f"roya y dio {int(mf['FP'])} falsas alarmas en {int(mf['FP'] + mf['VN'])} hojas sanas.", lead),
+      P(f"El umbral de alerta se eligió en validación, buscando el menor costo 5·FN + FP. Quedó en <b>{n(u,2)}</b>: el "
+        f"costo bajó de {R['costo_val_05']} (con 0,5) a {R['costo_val_umbral']}. La prueba se evaluó una sola vez con "
+        f"ese umbral (Tabla 3)."),
+      P(f"El MLP logró un <i>recall</i> de roya de {n(mf['recall_roya'])}, con precisión {n(mf['precision_roya'])} y "
+        f"AUC {n(mf['auc'])}. La clase mayoritaria no detecta ninguna hoja con roya."),
       tabla(filas_m, [4.6, 1.4, 1.6, 1.4, 1.2, 1.4, 1.1, 0.8, 0.8]),
-      P("Tabla 3. Métricas en prueba, por clase, frente a las líneas base comprometidas en la Propuesta.", pie),
-      P(f"<b>Falsos negativos ({int(mf['FN'])}) y falsos positivos ({int(mf['FP'])}).</b> Por severidad, el <i>recall</i> "
-        f"fue: {sev_txt}; el nivel con menor <i>recall</i> es <b>{peor}</b>. La tasa de alerta en hojas sanas fue "
-        f"{n(fp_rate,2)}. Un promedio sobre toda la hoja diluye una lesión pequeña, así que las hojas con pocas pústulas "
-        "son las más difíciles para esta línea base: es la limitación esperada del aplanamiento y la razón de pasar a una "
-        "CNN sobre la imagen cruda en la Fase 2. La galería de errores del cuaderno muestra los casos concretos de cada "
-        "tipo para revisarlos con el cliente."),
-      figura("matriz_confusion_prueba.png", 6.2, f"Figura 3. Matriz de confusión en prueba (umbral {n(u,2)}).")]
+      P("Tabla 3. Métricas en prueba frente a las líneas base comprometidas en la Propuesta.", pie),
+      P(f"<b>El MLP no le gana a una regla simple de color.</b> En validación empatan: costo {c_mlp['costo_val']} "
+        f"frente a {c_esc['costo_val']}. En prueba la regla «¿hay píxeles color pústula?» fue mejor: costo "
+        f"{int(mesc['costo'])} frente a {int(mf['costo'])}."),
+      P(f"La señal útil está casi entera en esa variable. Además, tiene {pct(R['sesgo_pct_amarillo']['ceros_pct'],0)} "
+        f"de ceros, y estandarizarla borra las diferencias pequeñas que delatan el nivel 1. No se corrigió aquí porque "
+        f"la prueba ya se había usado."),
+      P(f"Por severidad, el <i>recall</i> fue {n(roya_sev['roya nivel 1 (recall)']['recall_o_tasa_alerta'],2)} en el "
+        f"nivel 1 y {n(roya_sev['roya nivel 2 (recall)']['recall_o_tasa_alerta'],2)} en el nivel 2. En los niveles 3 y 4 "
+        f"no se escapó ninguna hoja. La tasa de falsas alarmas en hojas sanas fue {n(fp_rate,2)}."),
+      P("Las hojas con pocas pústulas son las más difíciles, porque un promedio sobre toda la hoja diluye una lesión "
+        "pequeña. Esa es la limitación que resuelve la CNN de la Fase 2."),
+      figura("matriz_confusion_prueba.png", 5.8, f"Figura 3. Matriz de confusión en prueba (umbral {n(u,2)}).")]
 
 # ---------------- 5 ----------------
 E += [P("5. Decisión recomendada y riesgos éticos", h1),
-      P("En pocas palabras: la alerta sirve para decidir qué hojas revisar primero, nunca para fumigar sin que un técnico "
-        "lo confirme.", lead),
-      P("Con el <i>Marco ético para la inteligencia artificial en Colombia</i> (Guío Español et al., 2021): por el "
-        "principio de <b>transparencia y explicación</b>, al cliente se le entregan los falsos negativos y positivos y el "
-        "<i>recall</i> por severidad, no solo la exactitud; por el de <b>control humano de las decisiones</b>, la alerta "
-        "no dispara una fumigación sino una visita de verificación; y por el de <b>beneficio social</b>, que incluye no "
-        "afectar el ambiente, el umbral no se baja sin límite sino donde el costo esperado es mínimo."),
-      P(f"<b>Decisión:</b> la alerta se usa solo bajo la política «alerta → verificación en campo antes de aplicar "
-        f"fungicida», con el umbral elegido en validación ({n(u,2)} para el MLP). Como en validación la regla de color "
-        f"rinde igual que el MLP y es más fácil de explicar al técnico, se le presenta como alternativa transparente, y la "
-        f"meta de la Fase 2 queda fijada: superar a ambos, en especial en el <i>recall</i> del nivel 1, que hoy es "
-        f"{n(sev.get('roya nivel 1 (recall)',{}).get('recall_o_tasa_alerta'),2)}. Se revisará con los técnicos la razón "
-        f"de costos 5:1. <b>Riesgos:</b> (i) sesgo de muestreo: un solo sitio, robusta y pocos celulares; no se debe usar en "
-        f"arábica colombiano sin validación local; (ii) no hay subgrupos poblacionales (son hojas), así que se auditó "
-        f"la estabilidad por día y por cara; (iii) uso de IA generativa, declarado completo en la "
-        f"bitácora: una recomendación de la IA con error, detectada y medida (canales a*/b* leídos sin signo; AUC de "
-        f"validación {n(alab[0]['auc_val'])} frente a {n(alab[1]['auc_val'])} corregido) y una recomendación inducida de "
-        f"partición por foto ({apart[0]['plantas_train∩prueba']} plantas "
-        f"compartidas entre entrenamiento y prueba, AUC {n(apart[0]['auc_prueba'])})."),
+      P("En pocas palabras: la alerta sirve para decidir qué hojas revisar primero, nunca para fumigar sin que un "
+        "técnico lo confirme.", lead),
+      P("Se aplica el <i>Marco ético para la inteligencia artificial en Colombia</i> (Guío Español et al., 2021). Por "
+        "<b>control humano</b>, la alerta dispara una visita de verificación y no una fumigación."),
+      P("Por transparencia, al cliente se le entregan los falsos negativos, los falsos positivos y el <i>recall</i> por "
+        "severidad, no solo la exactitud. Por beneficio social, que incluye el ambiente, el umbral no se baja sin límite."),
+      P(f"<b>Decisión:</b> usar la alerta con el umbral {n(u,2)} y la regla «alerta, luego verificación en campo». La "
+        f"regla de color rinde igual y es más fácil de explicar, así que se le presenta al técnico como alternativa."),
+      P(f"La meta de la Fase 2 queda fijada: superar a ambos en el <i>recall</i> del nivel 1, que hoy es "
+        f"{n(roya_sev['roya nivel 1 (recall)']['recall_o_tasa_alerta'],2)}. La razón de costos 5:1 es un supuesto que "
+        f"se revisará con los técnicos."),
+      P("Riesgos. Primero, sesgo de muestreo: un solo sitio, café robusta y pocos celulares; no debe usarse en arábica "
+        "colombiano sin validarlo con fotos locales. Segundo, no hay grupos de población (son hojas), así que se revisó "
+        "el error por día y por cara de la hoja."),
+      P(f"Tercero, el uso de IA generativa, declarado completo en la bitácora. Una recomendación de la IA tenía un error "
+        f"que bajaba el AUC de validación a {n(alab[0]['auc_val'])}; corregido, sube a {n(alab[1]['auc_val'])}."),
       Spacer(1, 4), P("Referencias", h1)]
 for r in [
     "Guío Español, A., Tamayo Uribe, E., Gómez Ayerbe, P., &amp; Mujica, M. P. (2021). <i>Marco ético para la inteligencia "
