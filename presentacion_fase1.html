@@ -137,6 +137,7 @@ tfoot td{font-weight:600;border-bottom:0}
 .dec div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;font-size:.9rem;padding-top:8px;border-top:1px dashed var(--line)}
 .dec dt{font-weight:600}
 .dec dd{margin:0;color:var(--muted)}
+.plain{margin-top:6px;font-size:1rem;color:var(--ink);font-style:italic}
 .finding{margin-top:14px;padding:12px 14px;border-left:3px solid var(--rust);background:var(--rust-soft);font-size:.92rem;display:grid;gap:4px}
 .finding b{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rust);font-weight:500}
 .tblmini{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:4px}
@@ -232,6 +233,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
       <div class="num">0<small>Compuerta</small></div>
       <div>
         <div class="step-head"><h3>Propuesta de Datos</h3><span class="pill ok">Hecho</span></div>
+        <p class="plain">Definimos qué problema resolver, para quién y con qué datos públicos.</p>
         <div class="cols">
           <div><h4>Qué pide</h4><p>Problema, cliente y objetivo binario; dos modalidades reales con licencia; clave de alineación con diez filas; línea base comprometida; riesgos éticos y Ley 1581.</p></div>
           <div><h4>Qué hicimos</h4><ul>
@@ -251,6 +253,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
       <div class="num">1<small>Datos</small></div>
       <div>
         <div class="step-head"><h3>Preparación del entorno y de los datos</h3><span class="pill ok">Ejecutado</span></div>
+        <p class="plain">Convertimos cada foto en 19 números y separamos las fotos sin mezclar plantas entre grupos.</p>
         <div class="cols">
           <div><h4>Qué pide</h4><p>PyTorch, Pandas, Scikit-Learn; EDA mínimo (clases, escalas, faltantes, balance); partición justificada con el escalador ajustado después de partir.</p></div>
           <div><h4>Qué hicimos</h4><ul>
@@ -283,6 +286,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
       <div class="num">2<small>Modelo</small></div>
       <div>
         <div class="step-head"><h3>Diseño de la arquitectura (MLP)</h3><span class="pill ok">Ejecutado</span></div>
+        <p class="plain">Elegimos una red neuronal pequeña que da una probabilidad de roya por hoja.</p>
         <div class="cols">
           <div><h4>Qué pide</h4><p>Clase con al menos dos capas ocultas, activaciones justificadas, salida en logit sin sigmoide en el modelo.</p></div>
           <div><h4>Qué hicimos</h4><ul>
@@ -310,6 +314,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
       <div class="num">3<small>Bucle</small></div>
       <div>
         <div class="step-head"><h3>Configuración del entrenamiento</h3><span class="pill ok">Ejecutado</span></div>
+        <p class="plain">La red aprende en ciclos de cinco pasos y guardamos la versión que mejor funciona con fotos nuevas.</p>
         <div class="cols">
           <div><h4>Qué pide</h4><p>Pérdida, optimizador y tasa; bucle explícito forward → pérdida → zero_grad → backward → step; puntos de control.</p></div>
           <div><h4>Qué hicimos</h4><ul>
@@ -335,6 +340,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
       <div class="num">4<small>Experimentos</small></div>
       <div>
         <div class="step-head"><h3>Experimentación y regularización</h3><span class="pill ok">Sobreajuste confirmado</span></div>
+        <p class="plain">Hicimos que la red memorizara a propósito y probamos tres formas de evitarlo.</p>
         <div class="cols">
           <div><h4>Qué pide</h4><p>Curvas de entrenamiento y validación; inducir el sobreajuste y corregirlo; nombrar la época del mínimo y restaurar sus pesos.</p></div>
           <div><h4>Qué hicimos</h4><ul>
@@ -368,6 +374,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
       <div class="num">5<small>Evaluación</small></div>
       <div>
         <div class="step-head"><h3>Evaluación, análisis de errores y ética</h3><span class="pill ok">Ejecutado</span></div>
+        <p class="plain">Elegimos cuándo alertar según el costo de cada error y medimos el modelo una sola vez en hojas nuevas.</p>
         <div class="cols">
           <div><h4>Qué pide</h4><p>Umbral elegido en validación según el costo; prueba una sola vez; matriz, precisión, recall y F1 frente a la clase mayoritaria; principio del Marco Ético y una decisión; subgrupos.</p></div>
           <div><h4>Qué hicimos</h4><ul>
@@ -405,22 +412,23 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
       <div class="num">IA<small>Transversal</small></div>
       <div>
         <div class="step-head"><h3>Uso responsable de la IA</h3><span class="pill ok">Hecho</span></div>
+        <p class="plain">Registramos cada recomendación de la IA, cómo la verificamos y qué corregimos.</p>
         <div class="cols">
-          <div><h4>Qué pide</h4><p>Bitácora con Aceptada / Modificada / Rechazada y su verificación; auditoría de un fallo real con evidencia literal; sustentación oral.</p></div>
+          <div><h4>Qué pide</h4><p>Bitácora con Aceptada / Modificada / Rechazada y su verificación; auditoría de una recomendación con error, con evidencia literal; sustentación oral.</p></div>
           <div><h4>Qué hicimos</h4><ul>
             <li>Bitácora con 22 entradas fechadas, cada una con la sección del cuaderno que afecta.</li>
-            <li>Tres auditorías reproducidas en el cuaderno (sección 10).</li>
+            <li>Tres recomendaciones con error auditadas y reproducidas en el cuaderno (sección 10). El uso de la IA se declara completo.</li>
           </ul></div>
         </div>
         <div class="tblmini"><table>
-          <thead><tr><th>Auditoría 10.A · fallo real</th><th class="n">AUC val</th><th class="n">Recall roya val</th><th class="n">Costo val</th></tr></thead>
+          <thead><tr><th>Auditoría 10.A · recomendación con error real</th><th class="n">AUC val</th><th class="n">Recall roya val</th><th class="n">Costo val</th></tr></thead>
           <tbody>
-            <tr><td>Versión de la IA (a*/b* leídos sin signo)</td><td class="n">0,823</td><td class="n">0,872</td><td class="n">92</td></tr>
+            <tr><td>Recomendación original (a*/b* leídos sin signo)</td><td class="n">0,823</td><td class="n">0,872</td><td class="n">92</td></tr>
             <tr class="sel"><td>Versión corregida (<code>.view(np.int8)</code>)</td><td class="n">0,868</td><td class="n">0,942</td><td class="n">77</td></tr>
           </tbody></table></div>
         <div class="dec"><h4>Decisiones y por qué</h4><dl>
-          <div><dt>Auditar un fallo propio con métrica</dt><dd>La rúbrica Estratégica pide reproducir el fallo con la misma semilla y una métrica de decisión. El error de la IA empeoraba el modelo en las tres medidas: no era cosmético.</dd></div>
-          <div><dt>Declarar como inducida la auditoría de partición</dt><dd>La partición por foto compartió 160 plantas entre entrenamiento y prueba. Su AUC no salió más alto (0,927 frente a 0,937), pero esa prueba ya no mide el desempeño en plantas nuevas.</dd></div>
+          <div><dt>Auditar una recomendación propia con métrica</dt><dd>La rúbrica Estratégica pide reproducir el fallo con la misma semilla y una métrica de decisión. La recomendación original empeoraba el modelo en las tres medidas: el error no era cosmético.</dd></div>
+          <div><dt>Declarar como inducida la recomendación de partición</dt><dd>La partición recomendada por foto compartió 160 plantas entre entrenamiento y prueba. Su AUC no salió más alto (0,927 frente a 0,937), pero esa prueba ya no mide el desempeño en plantas nuevas.</dd></div>
         </dl></div>
       </div>
     </article>
@@ -429,6 +437,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
       <div class="num">↗<small>Entrega</small></div>
       <div>
         <div class="step-head"><h3>Entregables y empaque</h3><span class="pill warn">Falta unir el PR</span></div>
+        <p class="plain">Todo quedó en un repositorio público, sin las fotos, con un script para descargarlas.</p>
         <div class="cols">
           <div><h4>Qué pide</h4><p>Cuaderno que corre con «Ejecutar todo»; informe PDF de 4 páginas con cinco secciones y APA 7; bitácora y auditoría; propuesta con su fecha; repositorio público sin datos con script de descarga.</p></div>
           <div><h4>Qué hicimos</h4><ul>
@@ -521,7 +530,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
     <ul class="checks">
       <li><span class="mark ok">✓</span><span>Cada entrada dice cómo se verificó y remite a la celda o sección que afecta.</span><span class="ev">bitácora</span></li>
       <li><span class="mark ok">✓</span><span>Entradas Modificadas y Rechazadas con su salida literal.</span><span class="ev">entradas 4, 10–12, 15, 16, 20</span></li>
-      <li><span class="mark ok">✓</span><span>Fallo real reproducido con la misma semilla y métrica de decisión: AUC 0,823 → 0,868 y costo 92 → 77 al corregirlo. No es uno de los casos ya publicados por el curso.</span><span class="ev">auditoria_lab.csv</span></li>
+      <li><span class="mark ok">✓</span><span>Recomendación con error real, reproducida con la misma semilla y una métrica de decisión: AUC 0,823 → 0,868 y costo 92 → 77 al corregirlo. No es uno de los casos ya publicados por el curso.</span><span class="ev">auditoria_lab.csv</span></li>
       <li><span class="mark ok">✓</span><span>Entradas 14 a 22 revisadas y asumidas por Adrian.</span><span class="ev">bitácora · firmas</span></li>
       <li><span class="mark warn">!</span><span>Jaime y Jhonatan firman las entradas que les corresponden (1, 2, 4 a 9, 11 y 13). Compuerta de autoría: cada integrante debe poder explicar su parte en la sustentación.</span><span class="ev">firmas · sustentación</span></li>
     </ul>

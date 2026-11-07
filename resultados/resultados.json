@@ -1,5 +1,5 @@
 {
- "fecha_ejecucion": "2026-11-07T18:02:27",
+ "fecha_ejecucion": "2026-11-07T18:12:29",
  "semilla": 42,
  "versiones": {
   "torch": "2.15.0+cpu",
@@ -549,7 +549,7 @@
  },
  "auditoria_lab": [
   {
-   "version": "IA_lab_sin_signo",
+   "version": "recomendacion_lab_sin_signo",
    "perdida_min_val": 0.5535272359848022,
    "auc_val": 0.8229059477258696,
    "umbral": 0.29,
@@ -580,7 +580,7 @@
  },
  "auditoria_particion": [
   {
-   "version": "IA: partición aleatoria por foto",
+   "version": "Recomendada: partición aleatoria por foto",
    "plantas_train∩prueba": 160,
    "grupos_train∩prueba": 146,
    "auc_prueba": 0.927077497665733,

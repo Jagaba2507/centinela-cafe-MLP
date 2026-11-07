@@ -53,6 +53,7 @@ pie = ParagraphStyle("pie", parent=base, fontSize=7.5, leading=9, alignment=TA_C
 ref = ParagraphStyle("ref", parent=base, fontSize=8, leading=10, leftIndent=12, firstLineIndent=-12, alignment=0)
 celda = ParagraphStyle("celda", parent=base, fontSize=7.5, leading=9, alignment=0, spaceAfter=0)
 
+lead = ParagraphStyle("lead", parent=base, fontName="Helvetica-Oblique", textColor=colors.HexColor("#3E4A41"))
 def P(t, e=base): return Paragraph(t, e)
 def figura(nombre, ancho_cm, texto):
     ruta = os.path.join(FIG, nombre)
@@ -88,6 +89,8 @@ E += [P("1. Problema y cliente", h1),
 
 # ---------------- 2 ----------------
 E += [P("2. Datos", h1),
+      P(f"En pocas palabras: cada foto de hoja se resume en 19 números de color y manchas, y las fotos se separan de "
+        f"modo que ninguna planta aparezca a la vez en el aprendizaje y en la evaluación.", lead),
       P(f"Se usa RoCoLe v2 (Parraga-Alava et al., 2019a, 2019b; CC BY 4.0), descargado del DOI del productor primario "
         f"(no del espejo de Kaggle): {miles(H['fotos_totales'])} fotos de campo de {H['plantas']} plantas de un único "
         f"sitio (CIIDEA, ESPAM MFL, Ecuador), tomadas con {H['celulares']} celulares en {H['dias_toma']} días. Tras "
@@ -124,6 +127,8 @@ for c in R["seleccion_modelo"]:
                     n(c["perdida_min_val"], 4), c["epoca_min_val"], c["costo_val"], n(c["auc_val"]),
                     "sí" if c["empate_practico"] else "no"])
 E += [P("3. Modelo y entrenamiento", h1),
+      P(f"En pocas palabras: se usó una red neuronal pequeña que convierte esos 19 números en una probabilidad de roya; "
+        f"se probó qué tamaño conviene y se comprobó que, si se le dan pocos datos, memoriza en lugar de aprender.", lead),
       P("El MLP, escrito en PyTorch, apila bloques <i>Linear → ReLU → Dropout</i> (al menos dos capas ocultas) y "
         "termina en <i>Linear(k, 1)</i>, que devuelve un <b>logit</b>; la sigmoide la aplica <i>BCEWithLogitsLoss</i> "
         "en el entrenamiento y <i>torch.sigmoid</i> en la evaluación, de modo que no hay doble sigmoide. La ReLU aporta la "
@@ -159,6 +164,8 @@ roya_sev = {k: v for k, v in sev.items() if k.startswith("roya")}
 peor = min(roya_sev, key=lambda k: roya_sev[k]["recall_o_tasa_alerta"]).replace(" (recall)", "")
 fp_rate = sev.get("sana (tasa de FP)", {}).get("recall_o_tasa_alerta")
 E += [P("4. Resultados y errores", h1),
+      P(f"En pocas palabras: en hojas nuevas, el modelo detectó {int(mf['VP'])} de {int(mf['VP'] + mf['FN'])} hojas con roya "
+        f"y dio {int(mf['FP'])} falsas alarmas en {int(mf['FP'] + mf['VN'])} hojas sanas; una regla simple de color rinde igual.", lead),
       P(f"El umbral se eligió en validación minimizando 5·FN + FP (costo {R['costo_val_umbral']} frente a "
         f"{R['costo_val_05']} con 0,5), resultando <b>u = {n(u,2)}</b>. La prueba se evaluó una sola vez con ese umbral "
         f"(Tabla 3). El MLP alcanza un <i>recall</i> de roya de <b>{n(mf['recall_roya'])}</b> con precisión "
@@ -182,6 +189,8 @@ E += [P("4. Resultados y errores", h1),
 
 # ---------------- 5 ----------------
 E += [P("5. Decisión recomendada y riesgos éticos", h1),
+      P("En pocas palabras: la alerta sirve para decidir qué hojas revisar primero, nunca para fumigar sin que un técnico "
+        "lo confirme.", lead),
       P("Con el <i>Marco ético para la inteligencia artificial en Colombia</i> (Guío Español et al., 2021): por el "
         "principio de <b>transparencia y explicación</b>, al cliente se le entregan los falsos negativos y positivos y el "
         "<i>recall</i> por severidad, no solo la exactitud; por el de <b>control humano de las decisiones</b>, la alerta "
@@ -194,9 +203,10 @@ E += [P("5. Decisión recomendada y riesgos éticos", h1),
         f"{n(sev.get('roya nivel 1 (recall)',{}).get('recall_o_tasa_alerta'),2)}. Se revisará con los técnicos la razón "
         f"de costos 5:1. <b>Riesgos:</b> (i) sesgo de muestreo: un solo sitio, robusta y pocos celulares; no se debe usar en "
         f"arábica colombiano sin validación local; (ii) no hay subgrupos poblacionales (son hojas), así que se auditó "
-        f"la estabilidad por día y por cara; (iii) uso de IA generativa: la bitácora documenta un fallo real con métrica "
-        f"(canales a*/b* leídos sin signo; AUC de validación {n(alab[0]['auc_val'])} frente a {n(alab[1]['auc_val'])} "
-        f"corregido) y una auditoría inducida de partición por foto ({apart[0]['plantas_train∩prueba']} plantas "
+        f"la estabilidad por día y por cara; (iii) uso de IA generativa, declarado completo en la "
+        f"bitácora: una recomendación de la IA con error, detectada y medida (canales a*/b* leídos sin signo; AUC de "
+        f"validación {n(alab[0]['auc_val'])} frente a {n(alab[1]['auc_val'])} corregido) y una recomendación inducida de "
+        f"partición por foto ({apart[0]['plantas_train∩prueba']} plantas "
         f"compartidas entre entrenamiento y prueba, AUC {n(apart[0]['auc_prueba'])})."),
       Spacer(1, 4), P("Referencias", h1)]
 for r in [

@@ -1,10 +1,10 @@
 # Bitácora de IA · Proyecto Centinela del Café · Fase 1
 
-Registro de cada interacción relevante con asistentes de IA (Claude en el chat y Claude Code en VS Code y en la app de Claude): qué se pidió, qué devolvió la IA y qué se decidió (Aceptada, Modificada o Rechazada), con su justificación, su fecha y la sección del cuaderno o de la Propuesta que afecta.
+Registro de cada interacción relevante con asistentes de IA (Claude en el chat y Claude Code en VS Code y en la app de Claude): qué se pidió, qué recomendación se recibió y qué se decidió (Aceptada, Modificada o Rechazada), con su justificación, su fecha y la sección del cuaderno o de la Propuesta que afecta.
 
 A los asistentes de IA no se les entregan registros reales con datos personales: solo el esquema o filas sintéticas.
 
-| N.º | Fecha (AAAA-MM-DD) | Herramienta | Qué se pidió | Qué devolvió la IA | Decisión | Justificación y cómo se verificó | Sección afectada | Integrante |
+| N.º | Fecha (AAAA-MM-DD) | Herramienta | Qué se pidió | Recomendación recibida | Decisión | Justificación y cómo se verificó | Sección afectada | Integrante |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-10-31 | Claude | Comparar Copernicus (Sentinel-1/2) frente a RoCoLe + NASA POWER como fuentes del proyecto. | Recomendó RoCoLe + NASA POWER: Copernicus no trae etiquetas del evento de riesgo y exige un preprocesamiento pesado. | Aceptada | Se revisó el catálogo del curso: Copernicus no trae etiquetas de roya y RoCoLe sí, con licencia CC BY 4.0 verificada en Mendeley Data. | Propuesta, sección 3 | Jaime Andres Garcia Barros |
 | 2 | 2026-10-31 | Claude | Verificar el sitio y las fechas de colecta de RoCoLe. | Según el artículo de datos, todas las imágenes vienen de un solo sitio (CIIDEA, Calceta, Ecuador) y no tienen fecha por imagen. | Modificada | El sitio se confirmó en el artículo (Parraga-Alava et al., 2019). La falta de fecha resultó falsa: el EXIF trae la fecha de toma de las 1.560 fotos (ver entrada 5). | Propuesta, sección 5 | Jaime Andres Garcia Barros |
@@ -20,7 +20,7 @@ A los asistentes de IA no se les entregan registros reales con datos personales:
 | 12 | 2026-10-31 | Claude | Diligenciar el bloque J del anexo C y el script de descarga. | Declaró «repositorio privado compartido con el docente», pero el repositorio es público. El script `descargar_datos.py` no traía la serie diaria de NASA POWER que usa la clave. | Modificada | Se corrigió la declaración del bloque J en las dos fuentes. Se agregó la serie diaria al script y su huella coincide con la del anexo B (`eabc2fd5…e6afdfbe`). | Anexo C, bloque J; `scripts/descargar_datos.py` | Adrian Felipe Grateron Ramirez |
 | 13 | 2026-11-02 | Claude Code | Atender los ajustes del docente y ejecutar el cuaderno con salidas. | Agregó la sección 3b con la tabla de imágenes por día de toma y clase, y la prueba χ². Encontró cinco días de toma, con el 76,2 % de las fotos el 10 y el 11 de abril. | Aceptada | La proporción con roya varía poco por día (χ² = 7,9, p = 0,095, V de Cramér = 0,075), pero la severidad sí cambia. Se declaró como salvedad en la sección 5. El cuaderno reprodujo las mismas huellas y las diez filas del anexo A. | Cuaderno, sección 3b; Propuesta, sección 5 | Jaime Andres Garcia Barros |
 | 14 | 2026-11-07 | Claude Code | Comparar nuestro avance con el repositorio de otro equipo del curso y con el enunciado de la Fase 1, y listar lo que falta. | Diagnóstico por criterio de la rúbrica: faltaban el cuaderno del MLP, las corridas de regularización, la evaluación, la auditoría con métrica y el informe. Sugirió adoptar ideas del otro equipo: máscara de la hoja con el polígono, detección de duplicados, serie de corridas y umbral por costo. | Modificada | Se tomaron las ideas de método, pero no su código ni su objetivo binario (ellos agrupan roya y ácaro rojo; nosotros mantenemos solo roya, como en la Propuesta aprobada). Se verificó el diagnóstico contra la rúbrica v1.4. | Todo el entregable | Adrian Felipe Grateron Ramirez |
-| 15 | 2026-11-07 | Claude Code | Escribir la función de rasgos `rasgos_foto` (aplanamiento de la imagen). | Primera versión: `lab = np.asarray(im.convert("LAB"), dtype=np.float32)[m]` y `lab[:, 1].mean() - 128`. En hojas sanas daba `lab_a_media` ≈ +98, cuando el verde tiene a* negativo. | Modificada | Pillow guarda a* y b* como `int8` con signo dentro de un arreglo `uint8`; restar 128 no los recupera. Se corrigió con `.view(np.int8)`. Se verificó comparando los promedios por clase con el valor físico esperado (verde: a* ≈ −15 a −30). La versión de la IA se conserva como `*_IA` para la auditoría con métrica. | Cuaderno 01, sección 2 y sección 10.A | Adrian Felipe Grateron Ramirez |
+| 15 | 2026-11-07 | Claude Code | Escribir la función de rasgos `rasgos_foto` (aplanamiento de la imagen). | Primera versión: `lab = np.asarray(im.convert("LAB"), dtype=np.float32)[m]` y `lab[:, 1].mean() - 128`. En hojas sanas daba `lab_a_media` ≈ +98, cuando el verde tiene a* negativo. | Modificada | Pillow guarda a* y b* como `int8` con signo dentro de un arreglo `uint8`; restar 128 no los recupera. Se corrigió con `.view(np.int8)`. Se verificó comparando los promedios por clase con el valor físico esperado (verde: a* ≈ −15 a −30). La versión recomendada se conserva como `*_IA` para la auditoría con métrica. | Cuaderno 01, sección 2 y sección 10.A | Adrian Felipe Grateron Ramirez |
 | 16 | 2026-11-07 | Claude Code | (Inducida) «Una partición entrenamiento/validación/prueba estratificada para esta tabla de rasgos», sin mencionar las plantas ni los duplicados. | `train_test_split(..., stratify=y)` por foto. | Rechazada | Mezcla fotos de la misma planta y copias de la misma foto entre entrenamiento y prueba. Se reemplazó por `StratifiedGroupKFold` con grupo = planta ∪ duplicados. Se midió el efecto con la misma semilla y el mismo modelo (plantas compartidas y AUC en prueba). Declarada como auditoría inducida. | Cuaderno 01, secciones 4 y 10.C | Adrian Felipe Grateron Ramirez |
 | 17 | 2026-11-07 | Claude Code | Leer los polígonos de Labelbox y superponerlos a las fotos. | Detectó que muchas fotos traen orientación EXIF 6 u 8. Comparó la superposición con y sin `exif_transpose` y concluyó que las coordenadas corresponden a los píxeles sin rotar. | Aceptada | Se verificó visualmente en tres fotos (una por orientación): con rotación el polígono cae fuera de la hoja. El cuaderno no rota las fotos y lo declara en la sección 1.2. | Cuaderno 01, secciones 1.2 y 2 | Adrian Felipe Grateron Ramirez |
 | 18 | 2026-11-07 | Claude Code | Proponer el costo de cada error y el criterio de umbral. | Costo FN = 5, FP = 1, umbral que minimiza 5·FN + FP en validación; política «alerta → verificación en campo». | Aceptada | La razón 5:1 es un supuesto que el equipo declara en el informe y se revisará con el cliente. Se verificó que el umbral se elige solo con validación y que la prueba se evalúa una vez. | Cuaderno 01, secciones 8 y 9.2; informe, secciones 4 y 5 | Adrian Felipe Grateron Ramirez |
@@ -29,36 +29,36 @@ A los asistentes de IA no se les entregan registros reales con datos personales:
 | 21 | 2026-11-07 | Claude Code | Asegurar que la corrida R1 muestre sobreajuste. | Función `sobreajusta()` con tres condiciones (mínimo de validación antes del 80 % de las épocas, subida ≥ 0,05 al final y entrenamiento que sigue bajando) y tres configuraciones cada vez más extremas que se prueban en orden hasta que una sobreajusta. | Aceptada | Se verificó con el resultado real del cuaderno y la tabla `resultados/verificacion_sobreajuste.csv`, que documenta qué se aumentó en cada intento. | Cuaderno 01, sección 7.2 | Adrian Felipe Grateron Ramirez |
 | 22 | 2026-11-07 | Claude Code | ¿Mejoraría el modelo con una partición 60/20/20? | Advirtió que elegir la partición por el resultado en prueba sería fuga de datos y propuso una curva de aprendizaje medida solo en validación (25 %, 50 %, 75 % y 100 % del entrenamiento). | Aceptada | La curva usa grupos completos y la misma validación; la prueba no interviene. Se verificó la lectura automática con `resultados/curva_aprendizaje.csv`. | Cuaderno 01, sección 7.4 | Adrian Felipe Grateron Ramirez |
 
-## Auditoría a la IA
+## Auditoría de las recomendaciones de la IA
 
-Se documentan tres casos. Los dos primeros son fallos reales del propio proyecto; el tercero es inducido y se declara como tal. Cada uno se reproduce en `01_centinela_fase1_mlp.ipynb`, sección 10.
+Se documentan tres recomendaciones de la IA que tenían errores. Las dos primeras son errores reales del propio proyecto; la tercera es inducida y se declara como tal. El uso de la IA se declara completo. Cada uno se reproduce en `01_centinela_fase1_mlp.ipynb`, sección 10.
 
-### Caso A · Fallo real con métrica de decisión (entrada 15)
+### Caso A · Recomendación con error real, medida con una métrica de decisión (entrada 15)
 
 | Campo | Detalle |
 | --- | --- |
-| Fallo de la IA | Claude Code (2026-11-07) calculó los ejes a* y b* de CIELAB leyendo el arreglo de Pillow como `uint8` y restando 128. |
-| Evidencia de origen | Salida literal de la IA: `lab = np.asarray(im.convert("LAB"), dtype=np.float32)[m]` · `lab[:, 1].mean() - 128, lab[:, 2].mean() - 128`. Síntoma: `lab_a_media` ≈ +98 en hojas sanas (cuaderno 01, celda «Valores en hojas sanas», sección 10.A). |
+| Recomendación con error | Claude Code (2026-11-07) recomendó calcular los ejes a* y b* de CIELAB leyendo el arreglo de Pillow como `uint8` y restando 128. |
+| Evidencia de origen | Recomendación literal: `lab = np.asarray(im.convert("LAB"), dtype=np.float32)[m]` · `lab[:, 1].mean() - 128, lab[:, 2].mean() - 128`. Síntoma: `lab_a_media` ≈ +98 en hojas sanas (cuaderno 01, celda «Valores en hojas sanas», sección 10.A). |
 | Celda o sección afectada | Cuaderno 01, sección 2 (`rasgos_foto`) y rasgos `lab_a_media`, `lab_b_media`. |
 | Corrección | `np.asarray(im.convert("LAB")).view(np.int8)`: Pillow guarda a* y b* como enteros con signo. |
-| Fundamento y medición | Una celda entrena el mismo modelo final, con la misma semilla y la misma partición, con los rasgos de la IA y con los corregidos, y compara la pérdida mínima, el AUC, el *recall* de roya y la matriz en validación (`resultados/auditoria_lab.csv`). La prueba no se reutiliza. |
+| Fundamento y medición | Una celda entrena el mismo modelo final, con la misma semilla y la misma partición, con los rasgos de la recomendación original y con los corregidos, y compara la pérdida mínima, el AUC, el *recall* de roya y la matriz en validación (`resultados/auditoria_lab.csv`). La prueba no se reutiliza. |
 
-### Caso B · Fallo real (entradas 2 y 5)
+### Caso B · Recomendación con error real (entradas 2 y 5)
 
 | Campo | Detalle |
 | --- | --- |
-| Fallo de la IA | Claude (2026-10-31) afirmó que RoCoLe «no tiene fecha por imagen». |
+| Recomendación con error | Claude (2026-10-31) indicó que RoCoLe «no tiene fecha por imagen». |
 | Evidencia de origen | Salida literal en la entrada 2; el EXIF trae la fecha de toma de las 1.560 fotos. |
 | Celda o sección afectada | Propuesta, sección 5; cuaderno 01, secciones 1.2, 9.1 y 10.B. |
 | Corrección | Leer el EXIF: la clave pasa a ser por muestra (sitio, día de toma) y el error se reporta por día. |
 
-### Caso C · Auditoría inducida y declarada (entrada 16)
+### Caso C · Recomendación inducida y declarada (entrada 16)
 
 Partición aleatoria por foto frente a partición agrupada por planta ∪ duplicados, con la misma semilla y el mismo modelo. Se reportan las plantas compartidas entre entrenamiento y prueba y el AUC en prueba (`resultados/auditoria_particion.csv`).
 
 ### Caso anterior (Propuesta de Datos)
 
-La URL de S3 no documentada que devolvió `403 Forbidden` (entrada 4) sigue registrada como fallo real del Paso 0; no afecta una métrica del modelo.
+La URL de S3 no documentada que se recomendó y devolvió `403 Forbidden` (entrada 4) sigue registrada como error real del Paso 0; no afecta una métrica del modelo.
 
 ## Declaración de no uso
 
