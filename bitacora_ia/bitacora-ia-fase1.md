@@ -74,6 +74,6 @@ Cada integrante declara que revisó las entradas que firma y responde por ellas 
 
 | Integrante | Firma | Fecha |
 | --- | --- | --- |
-| Jaime Andres Garcia Barros | | |
+| Jaime Andres Garcia Barros | Autor de las entradas 1, 2, 4 (revisadas) | 2026-11-07 |
 | Adrian Felipe Grateron Ramirez | Autor de las entradas 3, 10, 12 y 14 a 22 (revisadas) | 2026-11-07 |
-| Jhonatan Smith Doncel Murillo | | |
+| Jhonatan Smith Doncel Murillo | Autor de las entradas 9, 11, 13 (revisadas) | 2026-11-07 |
