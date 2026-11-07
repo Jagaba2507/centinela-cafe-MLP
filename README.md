@@ -6,7 +6,7 @@ Sistema de alerta temprana de **roya** (*Hemileia vastatrix*) en hojas de café 
 
 | Fase | Contenido | Estado |
 | --- | --- | --- |
-| Paso 0 · Propuesta de Datos | [`propuesta-de-datos-fase1.md`](propuesta-de-datos-fase1.md) y `00_prueba_acoplamiento.ipynb` (anexos A y B) | Aprobada |
+| Paso 0 · Propuesta de Datos | [`propuesta-de-datos-fase1.md`](propuesta-de-datos-fase1.md) y `00_prueba_acoplamiento.ipynb` (anexos A y B) | Enviada; pendiente de aprobación del docente |
 | **Fase 1** · MLP sobre rasgos tabulares de la imagen | [`01_centinela_fase1_mlp.ipynb`](01_centinela_fase1_mlp.ipynb) · [`informe/Informe_Fase1.pdf`](informe/Informe_Fase1.pdf) · [`bitacora_ia/bitacora-ia-fase1.md`](bitacora_ia/bitacora-ia-fase1.md) · [`presentacion_fase1.html`](presentacion_fase1.html) | Entregada |
 | Fase 2 · CNN (imagen) + LSTM/GRU (NASA POWER) + fusión | — | Pendiente |
 
@@ -50,7 +50,7 @@ Si PyTorch no está instalado, abre `instalar_entorno.ipynb` y ejecútalo una ve
 ```
 ├── 00_prueba_acoplamiento.ipynb     # Paso 0: procedencia, EXIF y prueba de acoplamiento
 ├── 01_centinela_fase1_mlp.ipynb     # Fase 1: pasos 1 a 5 y auditoría a la IA
-├── propuesta-de-datos-fase1.md      # Propuesta de Datos aprobada (con anexos)
+├── propuesta-de-datos-fase1.md      # Propuesta de Datos (con anexos)
 ├── scripts/descargar_datos.py       # Descarga desde la fuente primaria (el repositorio no incluye datos)
 ├── resultados/                      # Tablas CSV, resultados.json y figuras/
 ├── checkpoints/                     # Modelo final (.pt)

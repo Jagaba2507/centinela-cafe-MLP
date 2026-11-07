@@ -174,10 +174,10 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
   <p class="lede">Alerta temprana de <b>roya</b> (<i>Hemileia vastatrix</i>) en hojas de café robusta. En esta fase, un <b>perceptrón multicapa</b> lee 19 rasgos de color y textura de cada hoja y responde una sola pregunta: <b>¿esta hoja tiene roya?</b></p>
   <p class="team">Jaime Andres Garcia Barros · Adrian Felipe Grateron Ramirez · Jhonatan Smith Doncel Murillo</p>
   <div class="status">
-    <span class="pill ok">Propuesta de Datos aprobada</span>
+    <span class="pill warn">Propuesta de Datos: esperando aprobación del docente</span>
     <span class="pill ok">Cuaderno ejecutado completo: 31/31 celdas, 0 errores</span>
     <span class="pill ok">Informe PDF de 4 páginas generado</span>
-    <span class="pill neutral">PR #4 en GitHub</span>
+    <span class="pill ok">Todo unido a main en GitHub</span>
   </div>
   <div class="res" style="max-width:760px">
     <div><b>0,933</b><span>recall de roya en prueba</span></div>
@@ -232,7 +232,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
     <article class="step">
       <div class="num">0<small>Compuerta</small></div>
       <div>
-        <div class="step-head"><h3>Propuesta de Datos</h3><span class="pill ok">Hecho</span></div>
+        <div class="step-head"><h3>Propuesta de Datos</h3><span class="pill warn">Esperando aprobación</span></div>
         <p class="plain">Definimos qué problema resolver, para quién y con qué datos públicos.</p>
         <div class="cols">
           <div><h4>Qué pide</h4><p>Problema, cliente y objetivo binario; dos modalidades reales con licencia; clave de alineación con diez filas; línea base comprometida; riesgos éticos y Ley 1581.</p></div>
@@ -436,14 +436,14 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
     <article class="step">
       <div class="num">↗<small>Entrega</small></div>
       <div>
-        <div class="step-head"><h3>Entregables y empaque</h3><span class="pill warn">Falta unir el PR</span></div>
+        <div class="step-head"><h3>Entregables y empaque</h3><span class="pill ok">Hecho</span></div>
         <p class="plain">Todo quedó en un repositorio público, sin las fotos, con un script para descargarlas.</p>
         <div class="cols">
           <div><h4>Qué pide</h4><p>Cuaderno que corre con «Ejecutar todo» e informe PDF de 4 páginas en APA 7. Bitácora, auditoría y propuesta con su fecha. Repositorio público sin datos, con script de descarga.</p></div>
           <div><h4>Qué hicimos</h4><ul>
             <li>Cuaderno ejecutado completo en VS Code, guardado con sus salidas.</li>
             <li><code>informe/Informe_Fase1.pdf</code>: 4 páginas, todas las cifras salen de <code>resultados.json</code>.</li>
-            <li>Repositorio público sin imágenes, con <code>scripts/descargar_datos.py</code>; todo en la rama <code>fase1-mlp</code>.</li>
+            <li>Repositorio público sin imágenes, con <code>scripts/descargar_datos.py</code>. Todos los cambios ya están unidos a <code>main</code>.</li>
           </ul></div>
         </div>
       </div>
@@ -458,7 +458,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
   <h2>¿Llegamos al nivel Estratégico?</h2>
   <div class="read" style="display:grid;gap:10px">
     <p>Cada criterio se revisa contra los requisitos del nivel <b>Estratégico</b> (4,6–5,0) con la ejecución real del cuaderno. Los niveles están anidados. Si falta un requisito, el criterio queda en el piso de su banda; si faltan dos, baja de nivel.</p>
-    <p>Con el cuaderno corriendo completo, el sobreajuste confirmado y el informe generado, <b>los seis criterios cumplen los requisitos Estratégicos</b>. Lo que queda son trámites de entrega y la sustentación.</p>
+    <p>Con el cuaderno corriendo completo, el sobreajuste confirmado y el informe generado, <b>los seis criterios cumplen los requisitos Estratégicos</b>. Solo falta la aprobación de la Propuesta de Datos por parte del docente.</p>
   </div>
   <div class="legend">
     <span><span class="mark ok" style="display:inline-grid">✓</span> Cumple, con evidencia en el repositorio</span>
@@ -471,13 +471,14 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
       <div class="verdict"><span class="lvl">Estratégico</span><span class="pill ok">Cumple</span></div>
     </div>
     <ul class="checks">
-      <li><span class="mark ok">✓</span><span>Propuesta aprobada, con riesgos éticos y de datos personales y una mitigación para cada uno.</span><span class="ev">propuesta §7</span></li>
+      <li><span class="mark ok">✓</span><span>Propuesta con riesgos éticos y de datos personales, y una mitigación para cada uno.</span><span class="ev">propuesta §7</span></li>
+      <li><span class="mark warn">!</span><span>Aprobación del docente en la compuerta. Es condición de admisibilidad: sin ella, la fase no se califica.</span><span class="ev">pendiente</span></li>
       <li><span class="mark ok">✓</span><span>EDA de distribuciones, escalas, faltantes (0 %) y atípicos; partición justificada por escrito.</span><span class="ev">cuaderno §3–4</span></li>
       <li><span class="mark ok">✓</span><span>Ocho hallazgos enlazados con su decisión (p. ej., «75 pares de copias entre plantas → partición agrupada»).</span><span class="ev">eda_decisiones.csv</span></li>
       <li><span class="mark ok">✓</span><span>Líneas base calculadas en el cuaderno: clase mayoritaria (exactitud 0,522, recall 0) y escalar crudo (recall 0,978).</span><span class="ev">cuaderno §4.1</span></li>
       <li><span class="mark warn">!</span><span>Extensión opcional que sube la nota dentro de la banda: probar la clave de alineación con rasgos del clima. Hoy solo está la prueba de acoplamiento del Paso 0.</span><span class="ev">opcional</span></li>
     </ul>
-    <div class="gap"><b>Qué falta</b>Adjuntar la propuesta aprobada con su fecha de aprobación.</div>
+    <div class="gap"><b>Qué falta</b>Que el docente apruebe la propuesta. Cuando lo haga, se adjunta con su fecha.</div>
   </article>
 
   <article class="crit">
@@ -518,7 +519,6 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
       <li><span class="mark ok">✓</span><span>Umbral 0,22 elegido en validación por costo, nunca en prueba.</span><span class="ev">cuaderno §8</span></li>
       <li><span class="mark ok">✓</span><span>Principios del Marco Ético colombiano traducidos en la política «alerta → verificación en campo».</span><span class="ev">cuaderno §9.2</span></li>
       <li><span class="mark ok">✓</span><span>Sin subgrupos poblacionales: se declara, y se reporta el error por severidad, día y cara.</span><span class="ev">cuaderno §9.1</span></li>
-      <li><span class="mark warn">!</span><span>Preparen la respuesta a «¿por qué el MLP no le gana a la regla de color?». Es una pregunta probable en la sustentación; la respuesta está en la sección 8.1.</span><span class="ev">sustentación</span></li>
     </ul>
   </article>
 
@@ -531,8 +531,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
       <li><span class="mark ok">✓</span><span>Cada entrada dice cómo se verificó y remite a la celda o sección que afecta.</span><span class="ev">bitácora</span></li>
       <li><span class="mark ok">✓</span><span>Entradas Modificadas y Rechazadas con su salida literal.</span><span class="ev">entradas 4, 10–12, 15, 16, 20</span></li>
       <li><span class="mark ok">✓</span><span>Recomendación con error real, reproducida con la misma semilla y una métrica de decisión. Al corregirla, el AUC sube de 0,823 a 0,868 y el costo baja de 92 a 77. No es un caso ya publicado por el curso.</span><span class="ev">auditoria_lab.csv</span></li>
-      <li><span class="mark ok">✓</span><span>Entradas 14 a 22 revisadas y asumidas por Adrian.</span><span class="ev">bitácora · firmas</span></li>
-      <li><span class="mark warn">!</span><span>Jaime y Jhonatan firman las entradas que les corresponden (1, 2, 4 a 9, 11 y 13). Compuerta de autoría: cada integrante debe poder explicar su parte en la sustentación.</span><span class="ev">firmas · sustentación</span></li>
+      <li><span class="mark ok">✓</span><span>Bitácora firmada por los tres integrantes.</span><span class="ev">bitácora · firmas</span></li>
     </ul>
   </article>
 
@@ -571,13 +570,9 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
 <!-- ================= PENDIENTES ================= -->
 <section id="pendientes">
   <p class="eyebrow">Antes de entregar</p>
-  <h2>Pendientes, en orden</h2>
+  <h2>Lo único pendiente</h2>
   <ol class="todo">
-    <li><div><b>Leer el informe PDF</b>Revisar que un técnico de extensión entienda el hilo sin abrir el cuaderno.<br><span class="who">Equipo</span></div></li>
-    <li><div><b>Firmar la bitácora</b>Jaime y Jhonatan firman sus entradas (1, 2, 4 a 9, 11 y 13).<br><span class="who">Jaime · Jhonatan</span></div></li>
-    <li><div><b>Adjuntar la propuesta aprobada con su fecha</b>Lo exige la entrega; sin ella la fase no se califica.<br><span class="who">Equipo</span></div></li>
-    <li><div><b>Unir el PR #4 a <code>main</code></b>En GitHub: «Merge pull request» y «Confirm merge».<br><span class="who">Equipo</span></div></li>
-    <li><div><b>Preparar la sustentación</b>Repartir partes: datos y partición, arquitectura y bucle, regularización, métricas y umbral, bitácora. Ensayar la pregunta de la regla de color.<br><span class="who">Equipo</span></div></li>
+    <li><div><b>Aprobación de la Propuesta de Datos</b>El docente aún no la aprueba. Es condición de admisibilidad: sin ella, la fase no se califica. Cuando la apruebe, se adjunta con su fecha.<br><span class="who">Docente · equipo</span></div></li>
   </ol>
 </section>
 
