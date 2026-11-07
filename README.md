@@ -7,10 +7,16 @@ Sistema de alerta temprana de **roya** (*Hemileia vastatrix*) en hojas de café 
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | Paso 0 · Propuesta de Datos | [`propuesta-de-datos-fase1.md`](propuesta-de-datos-fase1.md) y `00_prueba_acoplamiento.ipynb` (anexos A y B) | Aprobada |
-| **Fase 1** · MLP sobre rasgos tabulares de la imagen | [`01_centinela_fase1_mlp.ipynb`](01_centinela_fase1_mlp.ipynb) · [`informe/Informe_Fase1.pdf`](informe/Informe_Fase1.pdf) · [`bitacora_ia/bitacora-ia-fase1.md`](bitacora_ia/bitacora-ia-fase1.md) | Entregada |
+| **Fase 1** · MLP sobre rasgos tabulares de la imagen | [`01_centinela_fase1_mlp.ipynb`](01_centinela_fase1_mlp.ipynb) · [`informe/Informe_Fase1.pdf`](informe/Informe_Fase1.pdf) · [`bitacora_ia/bitacora-ia-fase1.md`](bitacora_ia/bitacora-ia-fase1.md) · [`presentacion_fase1.html`](presentacion_fase1.html) | Entregada |
 | Fase 2 · CNN (imagen) + LSTM/GRU (NASA POWER) + fusión | — | Pendiente |
 
 **Objetivo binario:** `y = 1` si la hoja tiene roya (niveles 1–4) y `0` si está sana. Las hojas con ácaro rojo se excluyen (otra plaga).
+
+## Resultados de la Fase 1
+
+En hojas nuevas, el modelo detectó 83 de 89 hojas con roya (*recall* 0,933) y dio 31 falsas alarmas en 97 hojas sanas, con umbral 0,22 elegido en validación.
+
+Una regla simple de color rinde igual en validación (costo 77 frente a 74). Superar a ambos en el nivel 1 de roya es la meta de la Fase 2.
 
 ## Qué hace el cuaderno de la Fase 1
 
@@ -21,7 +27,7 @@ Sistema de alerta temprana de **roya** (*Hemileia vastatrix*) en hojas de café 
 5. **MLP en PyTorch** (salida en logit + `BCEWithLogitsLoss`), bucle explícito, puntos de control y parada temprana con restauración del mejor estado.
 6. **Experimentos:** comparación de capacidad, sobreajuste inducido (R1) y tres correcciones (Dropout, red pequeña, L2).
 7. **Evaluación:** umbral elegido en validación con costo 5·FN + FP, prueba evaluada una vez, métricas por clase, *recall* por severidad y error por día y por cara.
-8. **Ética** con el Marco ético para la IA en Colombia y **auditoría a la IA** (dos fallos reales, uno con métrica, y uno inducido y declarado).
+8. **Ética** con el Marco ético para la IA en Colombia y **auditoría de las recomendaciones de la IA** (dos errores reales, uno medido con métrica, y uno inducido y declarado).
 
 ## Cómo reproducir
 
@@ -33,7 +39,11 @@ jupyter nbconvert --to notebook --execute --inplace 01_centinela_fase1_mlp.ipynb
 python informe/generar_informe.py          # PDF a partir de resultados/resultados.json
 ```
 
-El cuaderno busca RoCoLe (carpeta con `Annotations/` y `Photos/`) en `ROCOLE_DIR`, `datos/rocole`, `../RoCoLe A robusta coffee leaf images dataset` o Google Drive. No necesita internet. La primera ejecución calcula los rasgos de las 1.560 fotos (unos minutos); las siguientes usan la caché. Semilla 42 en `random`, `numpy` y `torch`, con algoritmos deterministas en CPU.
+El cuaderno busca la carpeta de RoCoLe (con `Annotations/` y `Photos/`) en `ROCOLE_DIR`, `datos/rocole`, `../RoCoLe A robusta coffee leaf images dataset` o Google Drive. No necesita internet.
+
+La primera ejecución calcula los rasgos de las 1.560 fotos en unos minutos; las siguientes usan la caché. La semilla es 42 en `random`, `numpy` y `torch`, con algoritmos deterministas en CPU.
+
+Si PyTorch no está instalado, abre `instalar_entorno.ipynb` y ejecútalo una vez.
 
 ## Estructura
 

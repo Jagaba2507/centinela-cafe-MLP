@@ -225,7 +225,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
 <section id="pasos">
   <p class="eyebrow">El enunciado, punto por punto</p>
   <h2>Lo que pide la actividad y lo que hicimos</h2>
-  <p class="read note">Cada ficha sigue el orden del enunciado de la Fase 1, con los resultados de la ejecución real (7 de noviembre de 2026, PyTorch 2.15, semilla 42) y las decisiones que se tomaron.</p>
+  <p class="read note">Cada ficha sigue el orden del enunciado de la Fase 1. Incluye los resultados de la ejecución real (7 de noviembre de 2026, PyTorch 2.15, semilla 42) y las decisiones tomadas.</p>
 
   <div class="steps">
 
@@ -277,7 +277,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
           <div><dt>Agrupar por planta ∪ copias</dt><dd>Hay 4 fotos por planta y 75 pares de fotos idénticas en plantas distintas. Sin agrupar, la misma hoja quedaría en entrenamiento y en prueba.</dd></div>
           <div><dt>Estandarizar solo con entrenamiento</dt><dd>Las escalas van de centésimas a ~158; ajustar el escalador con todo filtraría información de la prueba.</dd></div>
           <div><dt>Conservar atípicos y rasgos correlacionados</dt><dd>Los atípicos son roya avanzada (biológicos, no errores); 11 pares con |ρ| &gt; 0,9 no afectan a un MLP que no interpreta coeficientes.</dd></div>
-          <div><dt>Día, celular y cara fuera del modelo</dt><dd>La asociación con la clase es débil (V de Cramér 0,075, 0,083 y 0,019); aun así se excluyen para que el modelo no aprenda «qué cámara tomó la foto», y el error se reporta por día y por cara.</dd></div>
+          <div><dt>Día, celular y cara fuera del modelo</dt><dd>La asociación con la clase es débil (V de Cramér 0,075, 0,083 y 0,019). Aun así se excluyen, para que el modelo no aprenda qué cámara tomó la foto. El error se reporta por día y por cara.</dd></div>
         </dl></div>
       </div>
     </article>
@@ -303,7 +303,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
             <tr><td>(64, 32)</td><td class="n">3.393</td><td class="n">0,5304</td><td class="n">82</td><td class="n">0,861</td></tr>
           </tbody></table></div>
         <div class="dec"><h4>Decisiones y por qué</h4><dl>
-          <div><dt>ReLU en las capas ocultas</dt><dd>Sin no linealidad las capas colapsan en una transformación afín. El nivel 1 tiene poca lesión pero más contraste local y el nivel 4 mucha lesión y menos verde: separar ambos de una sana exige una frontera curva.</dd></div>
+          <div><dt>ReLU en las capas ocultas</dt><dd>Sin no linealidad, las capas se reducen a una transformación lineal. El nivel 1 tiene poca lesión pero más contraste, y el nivel 4 mucha lesión y menos verde. Separar ambos de una sana exige una frontera curva.</dd></div>
           <div><dt>Logit + <code>BCEWithLogitsLoss</code></dt><dd>Numéricamente estable y evita la doble sigmoide, que deja las curvas inservibles.</dd></div>
           <div><dt>Red final (16, 8)</dt><dd>Regla del equipo: menor costo y pérdida, y ante empate la más pequeña. (64, 32) tuvo algo menos de pérdida pero más errores costosos (82 frente a 77) y 7 veces más parámetros.</dd></div>
         </dl></div>
@@ -376,7 +376,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
         <div class="step-head"><h3>Evaluación, análisis de errores y ética</h3><span class="pill ok">Ejecutado</span></div>
         <p class="plain">Elegimos cuándo alertar según el costo de cada error y medimos el modelo una sola vez en hojas nuevas.</p>
         <div class="cols">
-          <div><h4>Qué pide</h4><p>Umbral elegido en validación según el costo; prueba una sola vez; matriz, precisión, recall y F1 frente a la clase mayoritaria; principio del Marco Ético y una decisión; subgrupos.</p></div>
+          <div><h4>Qué pide</h4><p>Umbral elegido en validación según el costo y prueba una sola vez. Matriz, precisión, recall y F1 frente a la clase mayoritaria. Un principio del Marco Ético, una decisión y subgrupos.</p></div>
           <div><h4>Qué hicimos</h4><ul>
             <li>Umbral que minimiza 5·FN + FP en validación: 0,22 (costo 77 frente a 197 con 0,5).</li>
             <li>Evaluación única en prueba, con métricas por clase y por nivel de severidad.</li>
@@ -397,11 +397,11 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
           <div><b>1,00</b><span>recall de roya niveles 3 y 4</span></div>
           <div><b>0,32</b><span>tasa de falsas alarmas en hojas sanas</span></div>
         </div>
-        <div class="finding"><b>Hallazgo clave</b>En validación, el MLP y la regla de color empatan en la práctica (costo 77 frente a 74; AUC 0,868 frente a 0,862). En prueba la regla fue mejor (costo 35 frente a 61). Con 19 rasgos promediados, el MLP no supera a la mejor variable sola: la señal útil está casi entera en «¿hay píxeles color pústula?». No se corrigió mirando la prueba, porque eso violaría la regla de evaluar una sola vez; queda como hipótesis para la Fase 2 (transformar las proporciones, que tienen 25 % de ceros y asimetría 4,6, y pasar a una CNN).</div>
+        <div class="finding"><b>Hallazgo clave</b>El MLP no le gana a una regla simple de color. En validación empatan (costo 77 frente a 74) y en prueba la regla fue mejor (35 frente a 61). La señal útil está casi entera en «¿hay píxeles color pústula?». No se corrigió mirando la prueba, porque eso violaría la regla de evaluar una sola vez. Queda como hipótesis para la Fase 2: transformar las proporciones (25 % de ceros) y pasar a una CNN.</div>
         <div class="dec"><h4>Decisiones y por qué</h4><dl>
           <div><dt>Un falso negativo cuesta 5 falsos positivos</dt><dd>Omitir roya deja crecer el foco y cuesta cosecha; una falsa alarma cuesta una visita. Es un supuesto declarado, a validar con los técnicos.</dd></div>
           <div><dt>Umbral 0,22 en lugar de 0,5</dt><dd>Con 0,5 se escapan 26 hojas con roya; con 0,22 se escapan 6, a cambio de 30 falsas alarmas más. El costo en validación baja de 197 a 77.</dd></div>
-          <div><dt>Política «alerta → verificación en campo»</dt><dd>Principios de control humano y transparencia del Marco Ético colombiano: la alerta no dispara una fumigación, y al cliente se le informan FN, FP y recall por severidad. Por beneficio social (ambiente), el umbral no se baja sin límite.</dd></div>
+          <div><dt>Política «alerta → verificación en campo»</dt><dd>Viene del Marco Ético colombiano. Por control humano, la alerta no dispara una fumigación; por transparencia, el cliente recibe FN, FP y recall por severidad. Por beneficio social, el umbral no se baja sin límite.</dd></div>
           <div><dt>Presentar la regla de color como alternativa</dt><dd>Rinde igual en validación y es más fácil de explicar. La meta de la Fase 2 queda fijada: superar a ambos en el recall del nivel 1 (hoy 0,88).</dd></div>
           <div><dt>Sin subgrupos poblacionales</dt><dd>Son hojas de un solo sitio; se declara y se audita por condiciones de captura (haz 0,81 y envés 0,79 de exactitud).</dd></div>
         </dl></div>
@@ -439,7 +439,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
         <div class="step-head"><h3>Entregables y empaque</h3><span class="pill warn">Falta unir el PR</span></div>
         <p class="plain">Todo quedó en un repositorio público, sin las fotos, con un script para descargarlas.</p>
         <div class="cols">
-          <div><h4>Qué pide</h4><p>Cuaderno que corre con «Ejecutar todo»; informe PDF de 4 páginas con cinco secciones y APA 7; bitácora y auditoría; propuesta con su fecha; repositorio público sin datos con script de descarga.</p></div>
+          <div><h4>Qué pide</h4><p>Cuaderno que corre con «Ejecutar todo» e informe PDF de 4 páginas en APA 7. Bitácora, auditoría y propuesta con su fecha. Repositorio público sin datos, con script de descarga.</p></div>
           <div><h4>Qué hicimos</h4><ul>
             <li>Cuaderno ejecutado completo en VS Code, guardado con sus salidas.</li>
             <li><code>informe/Informe_Fase1.pdf</code>: 4 páginas, todas las cifras salen de <code>resultados.json</code>.</li>
@@ -457,7 +457,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
   <p class="eyebrow">Rúbrica Fase 1 · versión 1.4</p>
   <h2>¿Llegamos al nivel Estratégico?</h2>
   <div class="read" style="display:grid;gap:10px">
-    <p>Cada criterio se revisa contra los requisitos del nivel <b>Estratégico</b> (4,6–5,0) con la ejecución real del cuaderno. Los niveles están anidados: si falta un requisito, el criterio se queda en el piso de su banda; si faltan dos o más, baja de nivel.</p>
+    <p>Cada criterio se revisa contra los requisitos del nivel <b>Estratégico</b> (4,6–5,0) con la ejecución real del cuaderno. Los niveles están anidados. Si falta un requisito, el criterio queda en el piso de su banda; si faltan dos, baja de nivel.</p>
     <p>Con el cuaderno corriendo completo, el sobreajuste confirmado y el informe generado, <b>los seis criterios cumplen los requisitos Estratégicos</b>. Lo que queda son trámites de entrega y la sustentación.</p>
   </div>
   <div class="legend">
@@ -475,7 +475,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
       <li><span class="mark ok">✓</span><span>EDA de distribuciones, escalas, faltantes (0 %) y atípicos; partición justificada por escrito.</span><span class="ev">cuaderno §3–4</span></li>
       <li><span class="mark ok">✓</span><span>Ocho hallazgos enlazados con su decisión (p. ej., «75 pares de copias entre plantas → partición agrupada»).</span><span class="ev">eda_decisiones.csv</span></li>
       <li><span class="mark ok">✓</span><span>Líneas base calculadas en el cuaderno: clase mayoritaria (exactitud 0,522, recall 0) y escalar crudo (recall 0,978).</span><span class="ev">cuaderno §4.1</span></li>
-      <li><span class="mark warn">!</span><span>Extensión opcional que sube la nota dentro de la banda: probar la clave de alineación con rasgos agregados del clima (hoy solo está la prueba de acoplamiento del Paso 0).</span><span class="ev">opcional</span></li>
+      <li><span class="mark warn">!</span><span>Extensión opcional que sube la nota dentro de la banda: probar la clave de alineación con rasgos del clima. Hoy solo está la prueba de acoplamiento del Paso 0.</span><span class="ev">opcional</span></li>
     </ul>
     <div class="gap"><b>Qué falta</b>Adjuntar la propuesta aprobada con su fecha de aprobación.</div>
   </article>
@@ -530,7 +530,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
     <ul class="checks">
       <li><span class="mark ok">✓</span><span>Cada entrada dice cómo se verificó y remite a la celda o sección que afecta.</span><span class="ev">bitácora</span></li>
       <li><span class="mark ok">✓</span><span>Entradas Modificadas y Rechazadas con su salida literal.</span><span class="ev">entradas 4, 10–12, 15, 16, 20</span></li>
-      <li><span class="mark ok">✓</span><span>Recomendación con error real, reproducida con la misma semilla y una métrica de decisión: AUC 0,823 → 0,868 y costo 92 → 77 al corregirlo. No es uno de los casos ya publicados por el curso.</span><span class="ev">auditoria_lab.csv</span></li>
+      <li><span class="mark ok">✓</span><span>Recomendación con error real, reproducida con la misma semilla y una métrica de decisión. Al corregirla, el AUC sube de 0,823 a 0,868 y el costo baja de 92 a 77. No es un caso ya publicado por el curso.</span><span class="ev">auditoria_lab.csv</span></li>
       <li><span class="mark ok">✓</span><span>Entradas 14 a 22 revisadas y asumidas por Adrian.</span><span class="ev">bitácora · firmas</span></li>
       <li><span class="mark warn">!</span><span>Jaime y Jhonatan firman las entradas que les corresponden (1, 2, 4 a 9, 11 y 13). Compuerta de autoría: cada integrante debe poder explicar su parte en la sustentación.</span><span class="ev">firmas · sustentación</span></li>
     </ul>
@@ -545,7 +545,7 @@ footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
       <li><span class="mark ok">✓</span><span>PDF de 4 páginas con las cinco secciones; las referencias empiezan dentro de la página 3 y no cuentan en el límite.</span><span class="ev">Informe_Fase1.pdf</span></li>
       <li><span class="mark ok">✓</span><span>Cada cifra del texto sale de <code>resultados.json</code>, que escribe el cuaderno.</span><span class="ev">generar_informe.py</span></li>
       <li><span class="mark ok">✓</span><span>Gráficas dentro del informe con título y rótulos, citadas en el texto; referencias completas en APA 7.</span><span class="ev">informe</span></li>
-      <li><span class="mark ok">✓</span><span>El hilo problema → modelo → error → decisión está explícito, incluido el hallazgo de la regla de color y la meta para la Fase 2.</span><span class="ev">informe §4–5</span></li>
+      <li><span class="mark ok">✓</span><span>El hilo problema → modelo → error → decisión está explícito. Incluye el hallazgo de la regla de color y la meta para la Fase 2.</span><span class="ev">informe §4–5</span></li>
     </ul>
   </article>
 
