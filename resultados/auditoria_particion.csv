@@ -1,0 +1,3 @@
+version,plantas_train∩prueba,grupos_train∩prueba,auc_prueba,recall_roya_u0.5
+IA: partición aleatoria por foto,160,146,0.927077497665733,0.8222222222222222
+Corregida: agrupada por planta ∪ duplicados,0,0,0.9367543148384108,0.7078651685393258

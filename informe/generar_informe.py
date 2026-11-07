@@ -120,7 +120,7 @@ for c in R["corridas"]:
 filas_s = [["Candidato", "Ocultas", "Parámetros", "Pérdida mín. val", "Época mín.", "Costo val (5·FN+FP)",
             "AUC val", "Empate"]]
 for c in R["seleccion_modelo"]:
-    filas_s.append([("★ " if c["elegido"] else "") + c["candidato"], c["ocultas"], c["parametros"],
+    filas_s.append([c["candidato"] + (" (elegido)" if c["elegido"] else ""), c["ocultas"], c["parametros"],
                     n(c["perdida_min_val"], 4), c["epoca_min_val"], c["costo_val"], n(c["auc_val"]),
                     "sí" if c["empate_practico"] else "no"])
 E += [P("3. Modelo y entrenamiento", h1),
@@ -137,12 +137,12 @@ E += [P("3. Modelo y entrenamiento", h1),
         f"<b>eficiencia</b> en validación: entre los modelos a menos del 2 % de la mejor pérdida y del 5 % del mejor "
         f"costo 5·FN + FP, gana el de menos parámetros (Tabla 1). {R['nota_seleccion']} Para <b>inducir sobreajuste</b> "
         f"se redujo el entrenamiento a {r1['n_train']} fotos y se "
-f"usó una red (256, 128) sin regularización durante 800 épocas (R1): la validación tocó su mínimo en la época "
+f"usó una red {r1['ocultas']} sin regularización durante {r1['epocas_ejecutadas']} épocas (R1): la validación tocó su mínimo en la época "
         f"{r1['epoca_min_val']} y luego subió mientras el entrenamiento seguía bajando (brecha final "
         f"{n(r1['brecha_final'],3)}). Las correcciones R2 (Dropout 0,5), R3 (red (16, 8)) y R4 (L2 + Dropout 0,3), todas "
         "con parada temprana, se comparan en la Tabla 2 y la Figura 2."),
       tabla(filas_s, [2.4, 1.6, 1.8, 2.2, 1.8, 2.0, 1.6, 1.4]),
-      P("Tabla 1. Selección del modelo final en validación (★ = elegido).", pie),
+      P("Tabla 1. Selección del modelo final en validación.", pie),
       tabla(filas_c, [2.6, 1.5, 1.7, 1.4, 1.7, 1.9, 1.9, 1.7]),
       P("Tabla 2. Corridas. La brecha es pérdida de validación menos pérdida de entrenamiento.", pie),
       figura("curvas_regularizacion.png", 13.5, "Figura 2. Pérdida de validación del sobreajuste (R1) frente a tres "
@@ -165,6 +165,11 @@ E += [P("4. Resultados y errores", h1),
         f"{n(mf['precision_roya'])} y AUC {n(mf['auc'])}, frente a la clase mayoritaria (exactitud {n(mmay['exactitud'])}, "
         f"<i>recall</i> 0) y al escalar crudo amarillo-naranja (<i>recall</i> {n(mesc['recall_roya'])}, exactitud "
         f"{n(mesc['exactitud'])}, {int(mesc['FP'])} falsas alarmas)."),
+      P(f"<b>¿Le gana el MLP a la regla de color?</b> {R['lectura_linea_base']} Es decir, con 19 rasgos promediados el MLP "
+        f"no supera a la mejor variable sola: la señal útil está casi entera en la presencia de píxeles color pústula. "
+        f"Esa variable está muy sesgada ({pct(R['sesgo_pct_amarillo']['ceros_pct'],0)} de ceros, asimetría "
+        f"{n(R['sesgo_pct_amarillo']['asimetria'],1)}), y estandarizarla deja casi iguales los valores pequeños que separan "
+        f"una hoja sana de una con roya de nivel 1. No se corrigió aquí porque la prueba ya se había usado."),
       tabla(filas_m, [4.6, 1.4, 1.6, 1.4, 1.2, 1.4, 1.1, 0.8, 0.8]),
       P("Tabla 3. Métricas en prueba, por clase, frente a las líneas base comprometidas en la Propuesta.", pie),
       P(f"<b>Falsos negativos ({int(mf['FN'])}) y falsos positivos ({int(mf['FP'])}).</b> Por severidad, el <i>recall</i> "
@@ -182,9 +187,12 @@ E += [P("5. Decisión recomendada y riesgos éticos", h1),
         "<i>recall</i> por severidad, no solo la exactitud; por el de <b>control humano de las decisiones</b>, la alerta "
         "no dispara una fumigación sino una visita de verificación; y por el de <b>beneficio social</b>, que incluye no "
         "afectar el ambiente, el umbral no se baja sin límite sino donde el costo esperado es mínimo."),
-      P(f"<b>Decisión:</b> operar con el umbral {n(u,2)} bajo la política «alerta → verificación en campo antes de "
-        f"aplicar fungicida», reportar cada mes el <i>recall</i> del nivel 1 y revisar la razón de costos 5:1 con los "
-        f"técnicos. <b>Riesgos:</b> (i) sesgo de muestreo: un solo sitio, robusta y pocos celulares; no se debe usar en "
+      P(f"<b>Decisión:</b> la alerta se usa solo bajo la política «alerta → verificación en campo antes de aplicar "
+        f"fungicida», con el umbral elegido en validación ({n(u,2)} para el MLP). Como en validación la regla de color "
+        f"rinde igual que el MLP y es más fácil de explicar al técnico, se le presenta como alternativa transparente, y la "
+        f"meta de la Fase 2 queda fijada: superar a ambos, en especial en el <i>recall</i> del nivel 1, que hoy es "
+        f"{n(sev.get('roya nivel 1 (recall)',{}).get('recall_o_tasa_alerta'),2)}. Se revisará con los técnicos la razón "
+        f"de costos 5:1. <b>Riesgos:</b> (i) sesgo de muestreo: un solo sitio, robusta y pocos celulares; no se debe usar en "
         f"arábica colombiano sin validación local; (ii) no hay subgrupos poblacionales (son hojas), así que se auditó "
         f"la estabilidad por día y por cara; (iii) uso de IA generativa: la bitácora documenta un fallo real con métrica "
         f"(canales a*/b* leídos sin signo; AUC de validación {n(alab[0]['auc_val'])} frente a {n(alab[1]['auc_val'])} "

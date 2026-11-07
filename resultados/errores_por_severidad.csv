@@ -1,0 +1,6 @@
+,fotos,detectadas,recall_o_tasa_alerta
+sana (tasa de FP),97,31,0.32
+roya nivel 1 (recall),43,38,0.884
+roya nivel 2 (recall),24,23,0.958
+roya nivel 3 (recall),18,18,1.0
+roya nivel 4 (recall),4,4,1.0

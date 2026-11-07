@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Centinela del Café · Fase 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: cuaderno de campo agronómico — columna de lectura con fichas de inspección y una matriz de rúbrica */
+:root{
+  --bg:#F3F6F2; --surface:#FFFFFF; --ink:#16231B; --muted:#56655B; --line:#D5DDD5;
+  --leaf:#2F6B3E; --leaf-soft:#E1EEE3; --rust:#B4561A; --rust-soft:#F8E6DA;
+  --ok:#2F6B3E; --ok-soft:#E1EEE3; --warn:#946200; --warn-soft:#F7EDCF; --bad:#A33A2C; --bad-soft:#F6E0DC;
+  --display:"Zilla Slab", Rockwell, "Roboto Slab", Georgia, serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1712; --surface:#16211A; --ink:#E4ECE5; --muted:#9AAA9F; --line:#2B3A30;
+  --leaf:#7DC08E; --leaf-soft:#1D3324; --rust:#E9935A; --rust-soft:#3A2416;
+  --ok:#7DC08E; --ok-soft:#1D3324; --warn:#E3B54F; --warn-soft:#352A10; --bad:#EE8B7C; --bad-soft:#3B1C17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1712; --surface:#16211A; --ink:#E4ECE5; --muted:#9AAA9F; --line:#2B3A30;
+  --leaf:#7DC08E; --leaf-soft:#1D3324; --rust:#E9935A; --rust-soft:#3A2416;
+  --ok:#7DC08E; --ok-soft:#1D3324; --warn:#E3B54F; --warn-soft:#352A10; --bad:#EE8B7C; --bad-soft:#3B1C17; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1040px;margin:0 auto}
+.read{max-width:68ch}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2.2rem,5vw,3.4rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.6rem,3.2vw,2.1rem);font-weight:600}
+h3{font-size:1.2rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+a{color:var(--leaf)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+code{font-family:var(--mono);font-size:.86em;background:var(--leaf-soft);padding:.05em .35em;border-radius:3px}
+section{padding-block:56px 8px;display:grid;gap:22px}
+.rule{height:1px;background:var(--line);border:0;margin:0}
+
+/* ---------- cabecera ---------- */
+header{padding-block:56px 32px;display:grid;gap:20px;border-bottom:1px solid var(--line)}
+.lede{font-size:1.15rem;color:var(--muted);max-width:60ch}
+.lede b{color:var(--ink);font-weight:600}
+.team{font-size:.92rem;color:var(--muted)}
+.status{display:flex;flex-wrap:wrap;gap:10px}
+
+/* ---------- pastillas de estado ---------- */
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.74rem;font-weight:500;
+  padding:3px 9px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ok{color:var(--ok);background:var(--ok-soft)}
+.warn{color:var(--warn);background:var(--warn-soft)}
+.bad{color:var(--bad);background:var(--bad-soft)}
+.neutral{color:var(--muted);background:transparent;border-color:var(--line)}
+
+/* ---------- fases ---------- */
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.phase{padding:18px 18px 20px;display:grid;gap:8px;align-content:start;border-left:1px solid var(--line)}
+.phase:first-child{border-left:0}
+.phase.now{background:var(--rust-soft)}
+.phase .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.phase.now .tag{color:var(--rust);font-weight:500}
+.phase p{font-size:.93rem;color:var(--muted)}
+.phase.now p{color:var(--ink)}
+
+/* ---------- hechos del dataset ---------- */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.fact{background:var(--surface);padding:14px 16px;display:grid;gap:2px}
+.fact b{font-family:var(--display);font-size:1.7rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.fact span{font-size:.84rem;color:var(--muted)}
+
+/* ---------- tubería ---------- */
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.pipe div{flex:1 1 130px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:10px 12px;font-size:.86rem}
+.pipe div b{display:block;font-family:var(--mono);font-size:.7rem;color:var(--rust);letter-spacing:.06em;font-weight:500}
+
+/* ---------- pasos ---------- */
+.steps{display:grid;gap:14px}
+.step{display:grid;grid-template-columns:72px minmax(0,1fr);gap:18px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.step .num{font-family:var(--display);font-size:2.2rem;font-weight:700;color:var(--rust);line-height:1}
+.step .num small{display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;color:var(--muted);font-weight:400;margin-top:6px;text-transform:uppercase}
+.step-head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;margin-top:10px}
+.cols h4{margin:0 0 4px;font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.cols p,.cols li{font-size:.93rem}
+.cols ul{margin:0;padding-left:1.1em;display:grid;gap:4px}
+
+/* ---------- rúbrica ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.86rem;color:var(--muted)}
+.crit{background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.crit-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);align-items:center}
+.crit-head .w{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.verdict{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+.verdict .lvl{font-family:var(--display);font-size:1.15rem;font-weight:600}
+.checks{list-style:none;margin:0;padding:6px 0}
+.checks li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;padding:9px 20px;font-size:.92rem;align-items:start}
+.checks li+li{border-top:1px dashed var(--line)}
+.mark{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:.72rem;font-weight:600;margin-top:2px}
+.mark.ok{background:var(--ok-soft);color:var(--ok)}
+.mark.warn{background:var(--warn-soft);color:var(--warn)}
+.mark.bad{background:var(--bad-soft);color:var(--bad)}
+.ev{font-family:var(--mono);font-size:.74rem;color:var(--muted);white-space:nowrap}
+.gap{padding:12px 20px 16px;background:var(--rust-soft);font-size:.9rem;display:grid;gap:4px}
+.gap b{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rust);font-weight:500}
+
+/* ---------- tabla de nota ---------- */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono)}
+tfoot td{font-weight:600;border-bottom:0}
+.note{font-size:.88rem;color:var(--muted)}
+
+/* ---------- pendientes ---------- */
+.todo{counter-reset:t;list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.todo li{counter-increment:t;display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;font-size:.94rem}
+.todo li::before{content:counter(t);font-family:var(--display);font-weight:700;font-size:1.5rem;color:var(--rust);line-height:1}
+.todo li b{display:block}
+.who{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+
+/* ---------- resultados y decisiones ---------- */
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-top:14px}
+.res div{background:var(--bg);padding:9px 12px;display:grid;gap:1px}
+.res b{font-family:var(--mono);font-size:1.05rem;font-weight:500;font-variant-numeric:tabular-nums}
+.res span{font-size:.78rem;color:var(--muted);line-height:1.35}
+.dec{margin-top:14px;display:grid;gap:8px}
+.dec h4{margin:0;font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rust);font-weight:500}
+.dec dl{margin:0;display:grid;gap:8px}
+.dec div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;font-size:.9rem;padding-top:8px;border-top:1px dashed var(--line)}
+.dec dt{font-weight:600}
+.dec dd{margin:0;color:var(--muted)}
+.finding{margin-top:14px;padding:12px 14px;border-left:3px solid var(--rust);background:var(--rust-soft);font-size:.92rem;display:grid;gap:4px}
+.finding b{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rust);font-weight:500}
+.tblmini{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:4px}
+.tblmini table{min-width:520px;font-size:.84rem}
+.tblmini th,.tblmini td{padding:6px 10px}
+.tblmini tr.sel td{background:var(--leaf-soft);font-weight:600}
+@media (max-width:720px){.dec div{grid-template-columns:1fr;gap:2px}}
+footer{padding-top:48px;font-size:.84rem;color:var(--muted)}
+
+@media (max-width:720px){
+  .phases{grid-template-columns:1fr}
+  .phase{border-left:0;border-top:1px solid var(--line)}
+  .phase:first-child{border-top:0}
+  .step{grid-template-columns:1fr;gap:8px}
+  .step .num{font-size:1.8rem}
+  .step .num small{display:inline;margin-left:8px}
+  .cols{grid-template-columns:1fr;gap:12px}
+  .crit-head{grid-template-columns:1fr}
+  .verdict{align-items:flex-start;text-align:left}
+  .checks li{grid-template-columns:26px minmax(0,1fr)}
+  .ev{grid-column:2;white-space:normal}
+}
+@media (prefers-reduced-motion:no-preference){.crit,.step{transition:border-color .2s}.crit:hover,.step:hover{border-color:var(--muted)}}
+</style>
+<style>body{margin:0}</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">USTA · Maestría en Ciencia de Datos · Deep Learning EA-N-F-004 · Fase 1 de 3</p>
+  <h1>Centinela del Café</h1>
+  <p class="lede">Alerta temprana de <b>roya</b> (<i>Hemileia vastatrix</i>) en hojas de café robusta. En esta fase, un <b>perceptrón multicapa</b> lee 19 rasgos de color y textura de cada hoja y responde una sola pregunta: <b>¿esta hoja tiene roya?</b></p>
+  <p class="team">Jaime Andres Garcia Barros · Adrian Felipe Grateron Ramirez · Jhonatan Smith Doncel Murillo</p>
+  <div class="status">
+    <span class="pill ok">Propuesta de Datos aprobada</span>
+    <span class="pill ok">Cuaderno ejecutado completo: 31/31 celdas, 0 errores</span>
+    <span class="pill ok">Informe PDF de 4 páginas generado</span>
+    <span class="pill neutral">PR #4 en GitHub</span>
+  </div>
+  <div class="res" style="max-width:760px">
+    <div><b>0,933</b><span>recall de roya en prueba</span></div>
+    <div><b>0,937</b><span>AUC en prueba</span></div>
+    <div><b>6 / 31</b><span>falsos negativos / falsos positivos</span></div>
+    <div><b>0,22</b><span>umbral elegido en validación</span></div>
+    <div><b>(16, 8)</b><span>red final, 465 parámetros</span></div>
+  </div>
+</header>
+
+<!-- ================= EL PROYECTO ================= -->
+<section id="proyecto">
+  <p class="eyebrow">El proyecto</p>
+  <h2>Un sistema que crece en tres fases</h2>
+  <div class="read" style="display:grid;gap:12px">
+    <p>El <b>cliente</b> son los técnicos de extensión rural que acompañan a pequeños productores de robusta. Necesitan saber qué hojas revisar primero. Para ellos, una roya detectada tarde es cosecha perdida, y una falsa alarma es una visita o un fungicida innecesario.</p>
+    <p>El problema y el cliente se mantienen en las tres fases; lo que cambia es cómo el sistema mira el dato.</p>
+  </div>
+  <div class="phases">
+    <div class="phase now"><span class="tag">Fase 1 · Módulo 1 · ahora</span><h3>Línea base con MLP</h3><p>La foto se aplana en un vector de rasgos tabulares y un MLP entrenado desde cero predice roya sí/no.</p></div>
+    <div class="phase"><span class="tag">Fase 2 · Módulo 2</span><h3>Sistema multimodal</h3><p>Una CNN lee la foto cruda, una LSTM o GRU lee el clima diario de NASA POWER previo a cada toma, y se fusionan.</p></div>
+    <div class="phase"><span class="tag">Fase 3 · Módulo 3</span><h3>Despliegue en campo</h3><p>GPU, precisión mixta y despliegue sin conexión para usar el sistema en la finca.</p></div>
+  </div>
+
+  <div class="facts" aria-label="Datos de RoCoLe v2">
+    <div class="fact"><b>1.560</b><span>fotos de campo (RoCoLe v2, CC BY 4.0)</span></div>
+    <div class="fact"><b>390</b><span>plantas, 4 fotos por planta</span></div>
+    <div class="fact"><b>791 / 602</b><span>sanas / con roya (niveles 1–4)</span></div>
+    <div class="fact"><b>167</b><span>con ácaro rojo, excluidas</span></div>
+    <div class="fact"><b>5</b><span>días de toma (EXIF, abr–may 2019)</span></div>
+  </div>
+
+  <div class="pipe" aria-label="Tubería de la Fase 1">
+    <div><b>FOTO</b>Polígono de la hoja (Labelbox)</div>
+    <div><b>MÁSCARA</b>Solo píxeles de hoja, sin suelo</div>
+    <div><b>19 RASGOS</b>RGB, HSV, lesión, CIELAB, textura</div>
+    <div><b>ESCALADO</b>Ajustado solo con entrenamiento</div>
+    <div><b>MLP</b>2+ capas ReLU → logit</div>
+    <div><b>UMBRAL</b>Mínimo 5·FN + FP en validación</div>
+    <div><b>ALERTA</b>Visita de verificación</div>
+  </div>
+</section>
+
+<!-- ================= PASO A PASO ================= -->
+<section id="pasos">
+  <p class="eyebrow">El enunciado, punto por punto</p>
+  <h2>Lo que pide la actividad y lo que hicimos</h2>
+  <p class="read note">Cada ficha sigue el orden del enunciado de la Fase 1, con los resultados de la ejecución real (7 de noviembre de 2026, PyTorch 2.15, semilla 42) y las decisiones que se tomaron.</p>
+
+  <div class="steps">
+
+    <article class="step">
+      <div class="num">0<small>Compuerta</small></div>
+      <div>
+        <div class="step-head"><h3>Propuesta de Datos</h3><span class="pill ok">Hecho</span></div>
+        <div class="cols">
+          <div><h4>Qué pide</h4><p>Problema, cliente y objetivo binario; dos modalidades reales con licencia; clave de alineación con diez filas; línea base comprometida; riesgos éticos y Ley 1581.</p></div>
+          <div><h4>Qué hicimos</h4><ul>
+            <li>RoCoLe v2 desde el DOI (no el espejo de Kaggle) más NASA POWER diario.</li>
+            <li>Clave por muestra (sitio, día EXIF) con diez filas reales en <code>00_prueba_acoplamiento.ipynb</code>.</li>
+            <li>Línea base comprometida: clase mayoritaria y escalar crudo amarillo-naranja.</li>
+          </ul></div>
+        </div>
+        <div class="dec"><h4>Decisiones y por qué</h4><dl>
+          <div><dt>Roya sí/no: se agrupan los niveles 1 a 4</dt><dd>Omitir el nivel 1 es el error más caro: es cuando el brote aún se contiene. La severidad vuelve en la Fase 2.</dd></div>
+          <div><dt>Se excluyen las 167 hojas con ácaro rojo</dt><dd>Es otra plaga; mezclarla confundiría la alerta de roya. El otro equipo las incluyó como «afectada»; nosotros mantenemos el objetivo aprobado.</dd></div>
+        </dl></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="num">1<small>Datos</small></div>
+      <div>
+        <div class="step-head"><h3>Preparación del entorno y de los datos</h3><span class="pill ok">Ejecutado</span></div>
+        <div class="cols">
+          <div><h4>Qué pide</h4><p>PyTorch, Pandas, Scikit-Learn; EDA mínimo (clases, escalas, faltantes, balance); partición justificada con el escalador ajustado después de partir.</p></div>
+          <div><h4>Qué hicimos</h4><ul>
+            <li>Máscara de la hoja con el polígono de Labelbox y 19 rasgos de color, lesión y textura.</li>
+            <li>Duplicados exactos (SHA-256) y casi exactos (dHash).</li>
+            <li>EDA con distribuciones, correlaciones, atípicos y confusores, y una tabla hallazgo → decisión.</li>
+            <li>Partición 70/15/15 estratificada y agrupada; escalador ajustado solo con entrenamiento.</li>
+          </ul></div>
+        </div>
+        <div class="res">
+          <div><b>1.393</b><span>fotos en el modelo (791 sanas, 602 roya)</span></div>
+          <div><b>134</b><span>fotos con huella SHA-256 repetida</span></div>
+          <div><b>75</b><span>pares de copias, todos entre plantas distintas</span></div>
+          <div><b>348</b><span>grupos (390 plantas antes de unir copias)</span></div>
+          <div><b>1.008 / 199 / 186</b><span>entrenamiento / validación / prueba</span></div>
+          <div><b>0 %</b><span>faltantes en la tabla de rasgos</span></div>
+        </div>
+        <div class="dec"><h4>Decisiones y por qué</h4><dl>
+          <div><dt>Recortar la hoja con su polígono</dt><dd>Sin máscara, el suelo y las hojas vecinas dominarían los promedios de color.</dd></div>
+          <div><dt>No aplicar la rotación EXIF</dt><dd>Se comprobó superponiendo el polígono: las coordenadas corresponden a los píxeles sin rotar.</dd></div>
+          <div><dt>Agrupar por planta ∪ copias</dt><dd>Hay 4 fotos por planta y 75 pares de fotos idénticas en plantas distintas. Sin agrupar, la misma hoja quedaría en entrenamiento y en prueba.</dd></div>
+          <div><dt>Estandarizar solo con entrenamiento</dt><dd>Las escalas van de centésimas a ~158; ajustar el escalador con todo filtraría información de la prueba.</dd></div>
+          <div><dt>Conservar atípicos y rasgos correlacionados</dt><dd>Los atípicos son roya avanzada (biológicos, no errores); 11 pares con |ρ| &gt; 0,9 no afectan a un MLP que no interpreta coeficientes.</dd></div>
+          <div><dt>Día, celular y cara fuera del modelo</dt><dd>La asociación con la clase es débil (V de Cramér 0,075, 0,083 y 0,019); aun así se excluyen para que el modelo no aprenda «qué cámara tomó la foto», y el error se reporta por día y por cara.</dd></div>
+        </dl></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="num">2<small>Modelo</small></div>
+      <div>
+        <div class="step-head"><h3>Diseño de la arquitectura (MLP)</h3><span class="pill ok">Ejecutado</span></div>
+        <div class="cols">
+          <div><h4>Qué pide</h4><p>Clase con al menos dos capas ocultas, activaciones justificadas, salida en logit sin sigmoide en el modelo.</p></div>
+          <div><h4>Qué hicimos</h4><ul>
+            <li>Bloques <code>Linear → ReLU → Dropout</code>, con un <code>assert</code> que exige dos o más capas ocultas.</li>
+            <li>Salida <code>Linear(k, 1)</code>: un logit, con <code>BCEWithLogitsLoss</code> y <code>torch.sigmoid</code> solo al evaluar.</li>
+            <li>Tres tamaños comparados con la regla de eficiencia.</li>
+          </ul></div>
+        </div>
+        <div class="tblmini"><table>
+          <thead><tr><th>Candidato</th><th class="n">Parámetros</th><th class="n">Pérdida mín. val</th><th class="n">Costo val (5·FN+FP)</th><th class="n">AUC val</th></tr></thead>
+          <tbody>
+            <tr><td>(8, 4)</td><td class="n">201</td><td class="n">0,5639</td><td class="n">83</td><td class="n">0,816</td></tr>
+            <tr class="sel"><td>(16, 8) · elegido</td><td class="n">465</td><td class="n">0,5447</td><td class="n">77</td><td class="n">0,868</td></tr>
+            <tr><td>(64, 32)</td><td class="n">3.393</td><td class="n">0,5304</td><td class="n">82</td><td class="n">0,861</td></tr>
+          </tbody></table></div>
+        <div class="dec"><h4>Decisiones y por qué</h4><dl>
+          <div><dt>ReLU en las capas ocultas</dt><dd>Sin no linealidad las capas colapsan en una transformación afín. El nivel 1 tiene poca lesión pero más contraste local y el nivel 4 mucha lesión y menos verde: separar ambos de una sana exige una frontera curva.</dd></div>
+          <div><dt>Logit + <code>BCEWithLogitsLoss</code></dt><dd>Numéricamente estable y evita la doble sigmoide, que deja las curvas inservibles.</dd></div>
+          <div><dt>Red final (16, 8)</dt><dd>Regla del equipo: menor costo y pérdida, y ante empate la más pequeña. (64, 32) tuvo algo menos de pérdida pero más errores costosos (82 frente a 77) y 7 veces más parámetros.</dd></div>
+        </dl></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="num">3<small>Bucle</small></div>
+      <div>
+        <div class="step-head"><h3>Configuración del entrenamiento</h3><span class="pill ok">Ejecutado</span></div>
+        <div class="cols">
+          <div><h4>Qué pide</h4><p>Pérdida, optimizador y tasa; bucle explícito forward → pérdida → zero_grad → backward → step; puntos de control.</p></div>
+          <div><h4>Qué hicimos</h4><ul>
+            <li>Bucle explícito en <code>entrenar()</code>, con validación bajo <code>eval()</code> y <code>no_grad()</code>.</li>
+            <li>Punto de control cada 10 épocas y restauración del mejor estado.</li>
+            <li>Ejecutado en CPU con PyTorch 2.15; dos ejecuciones dieron exactamente las mismas cifras.</li>
+          </ul></div>
+        </div>
+        <div class="res">
+          <div><b>19</b><span>época del mínimo de validación en R0 (de 50)</span></div>
+          <div><b>0,556</b><span>pérdida mínima de validación de R0</span></div>
+          <div><b>+0,028 → +0,279</b><span>brecha de R0: en el mínimo → al final</span></div>
+        </div>
+        <div class="dec"><h4>Decisiones y por qué</h4><dl>
+          <div><dt>Adam, lr = 0,01, lote completo</dt><dd>Con lote completo cada época es una sola actualización; con el lr por defecto (0,001) 50 épocas se quedan cortas, como advierte el enunciado.</dd></div>
+          <div><dt>Restaurar el mejor estado, no la última época</dt><dd>Incluso R0 toca su mínimo en la época 19 y luego la validación sube mientras el entrenamiento baja.</dd></div>
+          <div><dt>Semilla 42 y algoritmos deterministas en CPU</dt><dd>La red es diminuta; la GPU no aporta y añade variación entre ejecuciones. Cada corrida reinicia la semilla para compararlas en igualdad.</dd></div>
+        </dl></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="num">4<small>Experimentos</small></div>
+      <div>
+        <div class="step-head"><h3>Experimentación y regularización</h3><span class="pill ok">Sobreajuste confirmado</span></div>
+        <div class="cols">
+          <div><h4>Qué pide</h4><p>Curvas de entrenamiento y validación; inducir el sobreajuste y corregirlo; nombrar la época del mínimo y restaurar sus pesos.</p></div>
+          <div><h4>Qué hicimos</h4><ul>
+            <li>R1: 202 fotos, red (256, 128), 800 épocas sin regularizar, con verificación automática de tres condiciones.</li>
+            <li>Tres correcciones sobre R1, cambiando una sola cosa cada vez.</li>
+            <li>Curva de aprendizaje para responder «¿y si la partición fuera 60/20/20?».</li>
+          </ul></div>
+        </div>
+        <div class="tblmini"><table>
+          <thead><tr><th>Corrida</th><th>Cambio</th><th class="n">Época mín.</th><th class="n">Pérdida mín. val</th><th class="n">Brecha final</th></tr></thead>
+          <tbody>
+            <tr><td>R1 sobreajuste</td><td>(256, 128), sin regularizar</td><td class="n">6</td><td class="n">0,5618</td><td class="n">4,054</td></tr>
+            <tr><td>R2</td><td>Dropout 0,5</td><td class="n">10</td><td class="n">0,5635</td><td class="n">0,659</td></tr>
+            <tr class="sel"><td>R3</td><td>Red pequeña (16, 8)</td><td class="n">67</td><td class="n">0,5469</td><td class="n">0,419</td></tr>
+            <tr><td>R4</td><td>L2 + Dropout 0,3</td><td class="n">8</td><td class="n">0,5603</td><td class="n">0,919</td></tr>
+          </tbody></table></div>
+        <div class="res">
+          <div><b>sí, en el intento 1</b><span>R1 cumple las tres condiciones de sobreajuste</span></div>
+          <div><b>0,562 → 4,054</b><span>pérdida de validación de R1: mínimo → época 800</span></div>
+          <div><b>0,550 → 0,545</b><span>curva de aprendizaje: 253 → 1.008 fotos</span></div>
+        </div>
+        <div class="dec"><h4>Decisiones y por qué</h4><dl>
+          <div><dt>Provocar el sobreajuste con pocos datos y red grande</dt><dd>Con todos los datos la subida es moderada; así lo sugiere el enunciado. La verificación tenía dos configuraciones más extremas de respaldo, que no hicieron falta.</dd></div>
+          <div><dt>La mejor corrección fue reducir la red (R3)</dt><dd>Logró la menor pérdida de validación y el mínimo más tardío. El Dropout y la L2 retrasaron poco el repunte con solo 202 fotos.</dd></div>
+          <div><dt>Mantener 70/15/15</dt><dd>La curva de aprendizaje es casi plana: más fotos de entrenamiento no mejoran el modelo; el límite está en los rasgos. Elegir la partición mirando la prueba habría sido fuga de datos.</dd></div>
+        </dl></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="num">5<small>Evaluación</small></div>
+      <div>
+        <div class="step-head"><h3>Evaluación, análisis de errores y ética</h3><span class="pill ok">Ejecutado</span></div>
+        <div class="cols">
+          <div><h4>Qué pide</h4><p>Umbral elegido en validación según el costo; prueba una sola vez; matriz, precisión, recall y F1 frente a la clase mayoritaria; principio del Marco Ético y una decisión; subgrupos.</p></div>
+          <div><h4>Qué hicimos</h4><ul>
+            <li>Umbral que minimiza 5·FN + FP en validación: 0,22 (costo 77 frente a 197 con 0,5).</li>
+            <li>Evaluación única en prueba, con métricas por clase y por nivel de severidad.</li>
+            <li>Comparación honesta con las dos líneas base comprometidas.</li>
+          </ul></div>
+        </div>
+        <div class="tblmini"><table>
+          <thead><tr><th>Prueba</th><th class="n">Recall roya</th><th class="n">Precisión roya</th><th class="n">F1 roya</th><th class="n">Recall sana</th><th class="n">AUC</th><th class="n">FN</th><th class="n">FP</th><th class="n">Costo</th></tr></thead>
+          <tbody>
+            <tr class="sel"><td>MLP (16, 8), u = 0,22</td><td class="n">0,933</td><td class="n">0,728</td><td class="n">0,818</td><td class="n">0,680</td><td class="n">0,937</td><td class="n">6</td><td class="n">31</td><td class="n">61</td></tr>
+            <tr><td>MLP con u = 0,50 (referencia)</td><td class="n">0,708</td><td class="n">0,984</td><td class="n">0,824</td><td class="n">0,990</td><td class="n">0,937</td><td class="n">26</td><td class="n">1</td><td class="n">131</td></tr>
+            <tr><td>Escalar crudo amarillo-naranja</td><td class="n">0,978</td><td class="n">0,777</td><td class="n">0,866</td><td class="n">0,742</td><td class="n">0,958</td><td class="n">2</td><td class="n">25</td><td class="n">35</td></tr>
+            <tr><td>Clase mayoritaria (sana)</td><td class="n">0,000</td><td class="n">–</td><td class="n">0,000</td><td class="n">1,000</td><td class="n">0,500</td><td class="n">89</td><td class="n">0</td><td class="n">445</td></tr>
+          </tbody></table></div>
+        <div class="res">
+          <div><b>0,88 (38/43)</b><span>recall de roya nivel 1</span></div>
+          <div><b>0,96 (23/24)</b><span>recall de roya nivel 2</span></div>
+          <div><b>1,00</b><span>recall de roya niveles 3 y 4</span></div>
+          <div><b>0,32</b><span>tasa de falsas alarmas en hojas sanas</span></div>
+        </div>
+        <div class="finding"><b>Hallazgo clave</b>En validación, el MLP y la regla de color empatan en la práctica (costo 77 frente a 74; AUC 0,868 frente a 0,862). En prueba la regla fue mejor (costo 35 frente a 61). Con 19 rasgos promediados, el MLP no supera a la mejor variable sola: la señal útil está casi entera en «¿hay píxeles color pústula?». No se corrigió mirando la prueba, porque eso violaría la regla de evaluar una sola vez; queda como hipótesis para la Fase 2 (transformar las proporciones, que tienen 25 % de ceros y asimetría 4,6, y pasar a una CNN).</div>
+        <div class="dec"><h4>Decisiones y por qué</h4><dl>
+          <div><dt>Un falso negativo cuesta 5 falsos positivos</dt><dd>Omitir roya deja crecer el foco y cuesta cosecha; una falsa alarma cuesta una visita. Es un supuesto declarado, a validar con los técnicos.</dd></div>
+          <div><dt>Umbral 0,22 en lugar de 0,5</dt><dd>Con 0,5 se escapan 26 hojas con roya; con 0,22 se escapan 6, a cambio de 30 falsas alarmas más. El costo en validación baja de 197 a 77.</dd></div>
+          <div><dt>Política «alerta → verificación en campo»</dt><dd>Principios de control humano y transparencia del Marco Ético colombiano: la alerta no dispara una fumigación, y al cliente se le informan FN, FP y recall por severidad. Por beneficio social (ambiente), el umbral no se baja sin límite.</dd></div>
+          <div><dt>Presentar la regla de color como alternativa</dt><dd>Rinde igual en validación y es más fácil de explicar. La meta de la Fase 2 queda fijada: superar a ambos en el recall del nivel 1 (hoy 0,88).</dd></div>
+          <div><dt>Sin subgrupos poblacionales</dt><dd>Son hojas de un solo sitio; se declara y se audita por condiciones de captura (haz 0,81 y envés 0,79 de exactitud).</dd></div>
+        </dl></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="num">IA<small>Transversal</small></div>
+      <div>
+        <div class="step-head"><h3>Uso responsable de la IA</h3><span class="pill ok">Hecho</span></div>
+        <div class="cols">
+          <div><h4>Qué pide</h4><p>Bitácora con Aceptada / Modificada / Rechazada y su verificación; auditoría de un fallo real con evidencia literal; sustentación oral.</p></div>
+          <div><h4>Qué hicimos</h4><ul>
+            <li>Bitácora con 22 entradas fechadas, cada una con la sección del cuaderno que afecta.</li>
+            <li>Tres auditorías reproducidas en el cuaderno (sección 10).</li>
+          </ul></div>
+        </div>
+        <div class="tblmini"><table>
+          <thead><tr><th>Auditoría 10.A · fallo real</th><th class="n">AUC val</th><th class="n">Recall roya val</th><th class="n">Costo val</th></tr></thead>
+          <tbody>
+            <tr><td>Versión de la IA (a*/b* leídos sin signo)</td><td class="n">0,823</td><td class="n">0,872</td><td class="n">92</td></tr>
+            <tr class="sel"><td>Versión corregida (<code>.view(np.int8)</code>)</td><td class="n">0,868</td><td class="n">0,942</td><td class="n">77</td></tr>
+          </tbody></table></div>
+        <div class="dec"><h4>Decisiones y por qué</h4><dl>
+          <div><dt>Auditar un fallo propio con métrica</dt><dd>La rúbrica Estratégica pide reproducir el fallo con la misma semilla y una métrica de decisión. El error de la IA empeoraba el modelo en las tres medidas: no era cosmético.</dd></div>
+          <div><dt>Declarar como inducida la auditoría de partición</dt><dd>La partición por foto compartió 160 plantas entre entrenamiento y prueba. Su AUC no salió más alto (0,927 frente a 0,937), pero esa prueba ya no mide el desempeño en plantas nuevas.</dd></div>
+        </dl></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="num">↗<small>Entrega</small></div>
+      <div>
+        <div class="step-head"><h3>Entregables y empaque</h3><span class="pill warn">Falta unir el PR</span></div>
+        <div class="cols">
+          <div><h4>Qué pide</h4><p>Cuaderno que corre con «Ejecutar todo»; informe PDF de 4 páginas con cinco secciones y APA 7; bitácora y auditoría; propuesta con su fecha; repositorio público sin datos con script de descarga.</p></div>
+          <div><h4>Qué hicimos</h4><ul>
+            <li>Cuaderno ejecutado completo en VS Code, guardado con sus salidas.</li>
+            <li><code>informe/Informe_Fase1.pdf</code>: 4 páginas, todas las cifras salen de <code>resultados.json</code>.</li>
+            <li>Repositorio público sin imágenes, con <code>scripts/descargar_datos.py</code>; todo en la rama <code>fase1-mlp</code>.</li>
+          </ul></div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ================= RÚBRICA ================= -->
+<section id="rubrica">
+  <p class="eyebrow">Rúbrica Fase 1 · versión 1.4</p>
+  <h2>¿Llegamos al nivel Estratégico?</h2>
+  <div class="read" style="display:grid;gap:10px">
+    <p>Cada criterio se revisa contra los requisitos del nivel <b>Estratégico</b> (4,6–5,0) con la ejecución real del cuaderno. Los niveles están anidados: si falta un requisito, el criterio se queda en el piso de su banda; si faltan dos o más, baja de nivel.</p>
+    <p>Con el cuaderno corriendo completo, el sobreajuste confirmado y el informe generado, <b>los seis criterios cumplen los requisitos Estratégicos</b>. Lo que queda son trámites de entrega y la sustentación.</p>
+  </div>
+  <div class="legend">
+    <span><span class="mark ok" style="display:inline-grid">✓</span> Cumple, con evidencia en el repositorio</span>
+    <span><span class="mark warn" style="display:inline-grid">!</span> Trámite o riesgo a cuidar</span>
+  </div>
+
+  <article class="crit">
+    <div class="crit-head">
+      <div><h3>1 · Propuesta de datos y EDA</h3><span class="w">15 %</span></div>
+      <div class="verdict"><span class="lvl">Estratégico</span><span class="pill ok">Cumple</span></div>
+    </div>
+    <ul class="checks">
+      <li><span class="mark ok">✓</span><span>Propuesta aprobada, con riesgos éticos y de datos personales y una mitigación para cada uno.</span><span class="ev">propuesta §7</span></li>
+      <li><span class="mark ok">✓</span><span>EDA de distribuciones, escalas, faltantes (0 %) y atípicos; partición justificada por escrito.</span><span class="ev">cuaderno §3–4</span></li>
+      <li><span class="mark ok">✓</span><span>Ocho hallazgos enlazados con su decisión (p. ej., «75 pares de copias entre plantas → partición agrupada»).</span><span class="ev">eda_decisiones.csv</span></li>
+      <li><span class="mark ok">✓</span><span>Líneas base calculadas en el cuaderno: clase mayoritaria (exactitud 0,522, recall 0) y escalar crudo (recall 0,978).</span><span class="ev">cuaderno §4.1</span></li>
+      <li><span class="mark warn">!</span><span>Extensión opcional que sube la nota dentro de la banda: probar la clave de alineación con rasgos agregados del clima (hoy solo está la prueba de acoplamiento del Paso 0).</span><span class="ev">opcional</span></li>
+    </ul>
+    <div class="gap"><b>Qué falta</b>Adjuntar la propuesta aprobada con su fecha de aprobación.</div>
+  </article>
+
+  <article class="crit">
+    <div class="crit-head">
+      <div><h3>2 · Diseño e implementación del MLP</h3><span class="w">30 %</span></div>
+      <div class="verdict"><span class="lvl">Estratégico</span><span class="pill ok">Cumple</span></div>
+    </div>
+    <ul class="checks">
+      <li><span class="mark ok">✓</span><span>El cuaderno corre de principio a fin sin editar: 31 de 31 celdas, 0 errores, en VS Code con PyTorch 2.15.</span><span class="ev">ejecución real</span></li>
+      <li><span class="mark ok">✓</span><span>Salida en logit con <code>BCEWithLogitsLoss</code> y etiqueta <code>(N, 1)</code> flotante; sin doble sigmoide.</span><span class="ev">cuaderno §5–6</span></li>
+      <li><span class="mark ok">✓</span><span>Activaciones justificadas con un argumento propio sobre nuestros datos.</span><span class="ev">cuaderno §5</span></li>
+      <li><span class="mark ok">✓</span><span>Capacidad justificada con una comparación medida: tres tamaños con pérdida, costo y parámetros.</span><span class="ev">seleccion_modelo.csv</span></li>
+      <li><span class="mark ok">✓</span><span>Semilla fija en todas las librerías (dos ejecuciones idénticas); código comentado por secciones.</span><span class="ev">cuaderno §0</span></li>
+    </ul>
+  </article>
+
+  <article class="crit">
+    <div class="crit-head">
+      <div><h3>3 · Regularización y experimentación</h3><span class="w">15 %</span></div>
+      <div class="verdict"><span class="lvl">Estratégico</span><span class="pill ok">Cumple</span></div>
+    </div>
+    <ul class="checks">
+      <li><span class="mark ok">✓</span><span>R1 sobreajusta de forma inequívoca: mínimo de validación en la época 6 (0,562) y 4,054 en la época 800, con el entrenamiento bajando.</span><span class="ev">verificacion_sobreajuste.csv</span></li>
+      <li><span class="mark ok">✓</span><span>Modelo final restaurado del mínimo de validación (parada temprana con guardado y restauración).</span><span class="ev">cuaderno §6, §7.3</span></li>
+      <li><span class="mark ok">✓</span><span>Tabla con pérdida mínima y brecha de cada corrida; los textos de lectura se corrigieron para coincidir con las curvas reales.</span><span class="ev">tabla_corridas.csv</span></li>
+      <li><span class="mark ok">✓</span><span>Tres intervenciones comparadas y elección argumentada (la red pequeña fue la mejor corrección); además, curva de aprendizaje.</span><span class="ev">cuaderno §7.2, §7.4</span></li>
+    </ul>
+  </article>
+
+  <article class="crit">
+    <div class="crit-head">
+      <div><h3>4 · Evaluación, errores y ética</h3><span class="w">15 %</span></div>
+      <div class="verdict"><span class="lvl">Estratégico</span><span class="pill ok">Cumple</span></div>
+    </div>
+    <ul class="checks">
+      <li><span class="mark ok">✓</span><span>Evaluación final una sola vez en prueba, con matriz de confusión (VP 83, FN 6, FP 31, VN 66).</span><span class="ev">cuaderno §8</span></li>
+      <li><span class="mark ok">✓</span><span>Precisión, recall y F1 de cada clase frente a la clase mayoritaria y al escalar crudo.</span><span class="ev">metricas_prueba.csv</span></li>
+      <li><span class="mark ok">✓</span><span>Umbral 0,22 elegido en validación por costo, nunca en prueba.</span><span class="ev">cuaderno §8</span></li>
+      <li><span class="mark ok">✓</span><span>Principios del Marco Ético colombiano traducidos en la política «alerta → verificación en campo».</span><span class="ev">cuaderno §9.2</span></li>
+      <li><span class="mark ok">✓</span><span>Sin subgrupos poblacionales: se declara, y se reporta el error por severidad, día y cara.</span><span class="ev">cuaderno §9.1</span></li>
+      <li><span class="mark warn">!</span><span>Preparen la respuesta a «¿por qué el MLP no le gana a la regla de color?». Es una pregunta probable en la sustentación; la respuesta está en la sección 8.1.</span><span class="ev">sustentación</span></li>
+    </ul>
+  </article>
+
+  <article class="crit">
+    <div class="crit-head">
+      <div><h3>5 · Uso responsable de IA</h3><span class="w">15 %</span></div>
+      <div class="verdict"><span class="lvl">Estratégico</span><span class="pill ok">Cumple</span></div>
+    </div>
+    <ul class="checks">
+      <li><span class="mark ok">✓</span><span>Cada entrada dice cómo se verificó y remite a la celda o sección que afecta.</span><span class="ev">bitácora</span></li>
+      <li><span class="mark ok">✓</span><span>Entradas Modificadas y Rechazadas con su salida literal.</span><span class="ev">entradas 4, 10–12, 15, 16, 20</span></li>
+      <li><span class="mark ok">✓</span><span>Fallo real reproducido con la misma semilla y métrica de decisión: AUC 0,823 → 0,868 y costo 92 → 77 al corregirlo. No es uno de los casos ya publicados por el curso.</span><span class="ev">auditoria_lab.csv</span></li>
+      <li><span class="mark ok">✓</span><span>Entradas 14 a 22 revisadas y asumidas por Adrian.</span><span class="ev">bitácora · firmas</span></li>
+      <li><span class="mark warn">!</span><span>Jaime y Jhonatan firman las entradas que les corresponden (1, 2, 4 a 9, 11 y 13). Compuerta de autoría: cada integrante debe poder explicar su parte en la sustentación.</span><span class="ev">firmas · sustentación</span></li>
+    </ul>
+  </article>
+
+  <article class="crit">
+    <div class="crit-head">
+      <div><h3>6 · Comunicación y storytelling</h3><span class="w">10 %</span></div>
+      <div class="verdict"><span class="lvl">Estratégico</span><span class="pill ok">Cumple</span></div>
+    </div>
+    <ul class="checks">
+      <li><span class="mark ok">✓</span><span>PDF de 4 páginas con las cinco secciones; las referencias empiezan dentro de la página 3 y no cuentan en el límite.</span><span class="ev">Informe_Fase1.pdf</span></li>
+      <li><span class="mark ok">✓</span><span>Cada cifra del texto sale de <code>resultados.json</code>, que escribe el cuaderno.</span><span class="ev">generar_informe.py</span></li>
+      <li><span class="mark ok">✓</span><span>Gráficas dentro del informe con título y rótulos, citadas en el texto; referencias completas en APA 7.</span><span class="ev">informe</span></li>
+      <li><span class="mark ok">✓</span><span>El hilo problema → modelo → error → decisión está explícito, incluido el hallazgo de la regla de color y la meta para la Fase 2.</span><span class="ev">informe §4–5</span></li>
+    </ul>
+  </article>
+
+  <h3 style="margin-top:12px">Estimación de la nota</h3>
+  <p class="read note">Escenario con cada criterio en el piso de Estratégico (4,6). Es una referencia de planeación, no una nota: la asigna el docente, y la compuerta de autoría de la sustentación puede bajar un criterio.</p>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Criterio</th><th class="n">Peso</th><th>Nivel esperado</th><th class="n">Nota piso</th><th class="n">Aporte</th></tr></thead>
+      <tbody>
+        <tr><td>1 · Propuesta y EDA</td><td class="n">15 %</td><td>Estratégico</td><td class="n">4,6</td><td class="n">0,69</td></tr>
+        <tr><td>2 · MLP</td><td class="n">30 %</td><td>Estratégico</td><td class="n">4,6</td><td class="n">1,38</td></tr>
+        <tr><td>3 · Regularización</td><td class="n">15 %</td><td>Estratégico</td><td class="n">4,6</td><td class="n">0,69</td></tr>
+        <tr><td>4 · Evaluación y ética</td><td class="n">15 %</td><td>Estratégico</td><td class="n">4,6</td><td class="n">0,69</td></tr>
+        <tr><td>5 · Uso de IA</td><td class="n">15 %</td><td>Estratégico</td><td class="n">4,6</td><td class="n">0,69</td></tr>
+        <tr><td>6 · Comunicación</td><td class="n">10 %</td><td>Estratégico</td><td class="n">4,6</td><td class="n">0,46</td></tr>
+      </tbody>
+      <tfoot><tr><td>Nota ponderada (piso)</td><td class="n">100 %</td><td></td><td></td><td class="n">4,6</td></tr></tfoot>
+    </table>
+  </div>
+  <p class="read note">Si una sola condición Estratégica falla en un criterio, ese criterio queda en el piso de su banda; con dos fallas baja a Autónomo (4,0–4,5). La extensión opcional del criterio 1 es la forma más directa de subir dentro de la banda.</p>
+</section>
+
+<!-- ================= PENDIENTES ================= -->
+<section id="pendientes">
+  <p class="eyebrow">Antes de entregar</p>
+  <h2>Pendientes, en orden</h2>
+  <ol class="todo">
+    <li><div><b>Leer el informe PDF</b>Revisar que un técnico de extensión entienda el hilo sin abrir el cuaderno.<br><span class="who">Equipo</span></div></li>
+    <li><div><b>Firmar la bitácora</b>Jaime y Jhonatan firman sus entradas (1, 2, 4 a 9, 11 y 13).<br><span class="who">Jaime · Jhonatan</span></div></li>
+    <li><div><b>Adjuntar la propuesta aprobada con su fecha</b>Lo exige la entrega; sin ella la fase no se califica.<br><span class="who">Equipo</span></div></li>
+    <li><div><b>Unir el PR #4 a <code>main</code></b>En GitHub: «Merge pull request» y «Confirm merge».<br><span class="who">Equipo</span></div></li>
+    <li><div><b>Preparar la sustentación</b>Repartir partes: datos y partición, arquitectura y bucle, regularización, métricas y umbral, bitácora. Ensayar la pregunta de la regla de color.<br><span class="who">Equipo</span></div></li>
+  </ol>
+</section>
+
+<footer class="read">
+  Fuentes: enunciado «Actividad · Proyecto Centinela · Fase 1 (Módulo 1) — Línea Base con MLP», rúbrica versión 1.4 (vigente desde 2026-10-29); repositorio <a href="https://github.com/Jagaba2507/centinela-cafe-MLP" target="_blank" rel="noopener">Jagaba2507/centinela-cafe-MLP</a>, rama <code>fase1-mlp</code>. Estado al 7 de noviembre de 2026.
+</footer>
+
+</div>
+</body>
+</html>

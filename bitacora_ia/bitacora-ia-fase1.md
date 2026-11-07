@@ -26,6 +26,8 @@ A los asistentes de IA no se les entregan registros reales con datos personales:
 | 18 | 2026-11-07 | Claude Code | Proponer el costo de cada error y el criterio de umbral. | Costo FN = 5, FP = 1, umbral que minimiza 5·FN + FP en validación; política «alerta → verificación en campo». | Aceptada | La razón 5:1 es un supuesto que el equipo declara en el informe y se revisará con el cliente. Se verificó que el umbral se elige solo con validación y que la prueba se evalúa una vez. | Cuaderno 01, secciones 8 y 9.2; informe, secciones 4 y 5 | Adrian Felipe Grateron Ramirez |
 | 19 | 2026-11-07 | Claude Code | Generar el informe técnico-ético en PDF. | Script `informe/generar_informe.py` que lee `resultados/resultados.json` y las figuras, sin cifras escritas a mano. | Modificada | Se quitaron afirmaciones sobre los errores que el cuaderno no medía y se reemplazaron por el nivel de severidad con menor *recall*, calculado. Se verificó que el PDF no pase de 4 páginas sin referencias. | `informe/` | Adrian Felipe Grateron Ramirez |
 | 20 | 2026-11-07 | Claude Code | Explicar las decisiones del MLP. | Propuso elegir como modelo final el tamaño de red con menor pérdida de validación y comentar en el texto si una red más simple quedaba cerca. | Modificada | Decisión del equipo: elegir el modelo más eficiente. Regla en validación: entre los candidatos a menos del 2 % de la mejor pérdida y del 5 % del mejor costo 5·FN + FP, gana el de menos parámetros; si no hay empate, gana el de menor costo. Se verificó que la regla no usa la prueba y que la tabla `resultados/seleccion_modelo.csv` muestra el criterio aplicado. | Cuaderno 01, sección 7.3; informe, sección 3 | Adrian Felipe Grateron Ramirez |
+| 21 | 2026-11-07 | Claude Code | Asegurar que la corrida R1 muestre sobreajuste. | Función `sobreajusta()` con tres condiciones (mínimo de validación antes del 80 % de las épocas, subida ≥ 0,05 al final y entrenamiento que sigue bajando) y tres configuraciones cada vez más extremas que se prueban en orden hasta que una sobreajusta. | Aceptada | Se verificó con el resultado real del cuaderno y la tabla `resultados/verificacion_sobreajuste.csv`, que documenta qué se aumentó en cada intento. | Cuaderno 01, sección 7.2 | Adrian Felipe Grateron Ramirez |
+| 22 | 2026-11-07 | Claude Code | ¿Mejoraría el modelo con una partición 60/20/20? | Advirtió que elegir la partición por el resultado en prueba sería fuga de datos y propuso una curva de aprendizaje medida solo en validación (25 %, 50 %, 75 % y 100 % del entrenamiento). | Aceptada | La curva usa grupos completos y la misma validación; la prueba no interviene. Se verificó la lectura automática con `resultados/curva_aprendizaje.csv`. | Cuaderno 01, sección 7.4 | Adrian Felipe Grateron Ramirez |
 
 ## Auditoría a la IA
 
@@ -73,5 +75,5 @@ Cada integrante declara que revisó las entradas que firma y responde por ellas 
 | Integrante | Firma | Fecha |
 | --- | --- | --- |
 | Jaime Andres Garcia Barros | | |
-| Adrian Felipe Grateron Ramirez | | |
+| Adrian Felipe Grateron Ramirez | Autor de las entradas 3, 10, 12 y 14 a 22 (revisadas) | 2026-11-07 |
 | Jhonatan Smith Doncel Murillo | | |
