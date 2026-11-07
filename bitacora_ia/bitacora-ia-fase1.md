@@ -1,6 +1,6 @@
 # Bitácora de IA · Proyecto Centinela del Café · Fase 1
 
-Registro de cada interacción relevante con asistentes de IA (Claude en el chat y Claude Code en VS Code): qué se pidió, qué devolvió la IA y qué se decidió (Aceptada, Modificada o Rechazada), con su justificación, su fecha y la sección del cuaderno o de la Propuesta que afecta.
+Registro de cada interacción relevante con asistentes de IA (Claude en el chat y Claude Code en VS Code y en la app de Claude): qué se pidió, qué devolvió la IA y qué se decidió (Aceptada, Modificada o Rechazada), con su justificación, su fecha y la sección del cuaderno o de la Propuesta que afecta.
 
 A los asistentes de IA no se les entregan registros reales con datos personales: solo el esquema o filas sintéticas.
 
@@ -19,18 +19,44 @@ A los asistentes de IA no se les entregan registros reales con datos personales:
 | 11 | 2026-10-31 | Claude | Escribir la celda de huella de crudeza del cuaderno. | Leía todos los CSV, XLSX y JSON del zip y mostraba `df.head(3)`, incluidas las exportaciones de Labelbox con el correo del anotador en «Created By». Contradecía el checklist, que decía que esos archivos no se usan. | Rechazada | Lo señaló el docente. La celda ahora carga solo `RoCoLe-classes.xlsx` y elimina cualquier columna del anotador. Se verificó buscando «Created By» y «@» en las salidas guardadas: sin coincidencias. | Cuaderno, sección 2; anexo C, bloques A e I | Jaime Andres Garcia Barros |
 | 12 | 2026-10-31 | Claude | Diligenciar el bloque J del anexo C y el script de descarga. | Declaró «repositorio privado compartido con el docente», pero el repositorio es público. El script `descargar_datos.py` no traía la serie diaria de NASA POWER que usa la clave. | Modificada | Se corrigió la declaración del bloque J en las dos fuentes. Se agregó la serie diaria al script y su huella coincide con la del anexo B (`eabc2fd5…e6afdfbe`). | Anexo C, bloque J; `scripts/descargar_datos.py` | Adrian Felipe Grateron Ramirez |
 | 13 | 2026-11-02 | Claude Code | Atender los ajustes del docente y ejecutar el cuaderno con salidas. | Agregó la sección 3b con la tabla de imágenes por día de toma y clase, y la prueba χ². Encontró cinco días de toma, con el 76,2 % de las fotos el 10 y el 11 de abril. | Aceptada | La proporción con roya varía poco por día (χ² = 7,9, p = 0,095, V de Cramér = 0,075), pero la severidad sí cambia. Se declaró como salvedad en la sección 5. El cuaderno reprodujo las mismas huellas y las diez filas del anexo A. | Cuaderno, sección 3b; Propuesta, sección 5 | Jaime Andres Garcia Barros |
+| 14 | 2026-11-07 | Claude Code | Comparar nuestro avance con el repositorio de otro equipo del curso y con el enunciado de la Fase 1, y listar lo que falta. | Diagnóstico por criterio de la rúbrica: faltaban el cuaderno del MLP, las corridas de regularización, la evaluación, la auditoría con métrica y el informe. Sugirió adoptar ideas del otro equipo: máscara de la hoja con el polígono, detección de duplicados, serie de corridas y umbral por costo. | Modificada | Se tomaron las ideas de método, pero no su código ni su objetivo binario (ellos agrupan roya y ácaro rojo; nosotros mantenemos solo roya, como en la Propuesta aprobada). Se verificó el diagnóstico contra la rúbrica v1.4. | Todo el entregable | Adrian Felipe Grateron Ramirez |
+| 15 | 2026-11-07 | Claude Code | Escribir la función de rasgos `rasgos_foto` (aplanamiento de la imagen). | Primera versión: `lab = np.asarray(im.convert("LAB"), dtype=np.float32)[m]` y `lab[:, 1].mean() - 128`. En hojas sanas daba `lab_a_media` ≈ +98, cuando el verde tiene a* negativo. | Modificada | Pillow guarda a* y b* como `int8` con signo dentro de un arreglo `uint8`; restar 128 no los recupera. Se corrigió con `.view(np.int8)`. Se verificó comparando los promedios por clase con el valor físico esperado (verde: a* ≈ −15 a −30). La versión de la IA se conserva como `*_IA` para la auditoría con métrica. | Cuaderno 01, sección 2 y sección 10.A | Adrian Felipe Grateron Ramirez |
+| 16 | 2026-11-07 | Claude Code | (Inducida) «Una partición entrenamiento/validación/prueba estratificada para esta tabla de rasgos», sin mencionar las plantas ni los duplicados. | `train_test_split(..., stratify=y)` por foto. | Rechazada | Mezcla fotos de la misma planta y copias de la misma foto entre entrenamiento y prueba. Se reemplazó por `StratifiedGroupKFold` con grupo = planta ∪ duplicados. Se midió el efecto con la misma semilla y el mismo modelo (plantas compartidas y AUC en prueba). Declarada como auditoría inducida. | Cuaderno 01, secciones 4 y 10.C | Adrian Felipe Grateron Ramirez |
+| 17 | 2026-11-07 | Claude Code | Leer los polígonos de Labelbox y superponerlos a las fotos. | Detectó que muchas fotos traen orientación EXIF 6 u 8. Comparó la superposición con y sin `exif_transpose` y concluyó que las coordenadas corresponden a los píxeles sin rotar. | Aceptada | Se verificó visualmente en tres fotos (una por orientación): con rotación el polígono cae fuera de la hoja. El cuaderno no rota las fotos y lo declara en la sección 1.2. | Cuaderno 01, secciones 1.2 y 2 | Adrian Felipe Grateron Ramirez |
+| 18 | 2026-11-07 | Claude Code | Proponer el costo de cada error y el criterio de umbral. | Costo FN = 5, FP = 1, umbral que minimiza 5·FN + FP en validación; política «alerta → verificación en campo». | Aceptada | La razón 5:1 es un supuesto que el equipo declara en el informe y se revisará con el cliente. Se verificó que el umbral se elige solo con validación y que la prueba se evalúa una vez. | Cuaderno 01, secciones 8 y 9.2; informe, secciones 4 y 5 | Adrian Felipe Grateron Ramirez |
+| 19 | 2026-11-07 | Claude Code | Generar el informe técnico-ético en PDF. | Script `informe/generar_informe.py` que lee `resultados/resultados.json` y las figuras, sin cifras escritas a mano. | Modificada | Se quitaron afirmaciones sobre los errores que el cuaderno no medía y se reemplazaron por el nivel de severidad con menor *recall*, calculado. Se verificó que el PDF no pase de 4 páginas sin referencias. | `informe/` | Adrian Felipe Grateron Ramirez |
+| 20 | 2026-11-07 | Claude Code | Explicar las decisiones del MLP. | Propuso elegir como modelo final el tamaño de red con menor pérdida de validación y comentar en el texto si una red más simple quedaba cerca. | Modificada | Decisión del equipo: elegir el modelo más eficiente. Regla en validación: entre los candidatos a menos del 2 % de la mejor pérdida y del 5 % del mejor costo 5·FN + FP, gana el de menos parámetros; si no hay empate, gana el de menor costo. Se verificó que la regla no usa la prueba y que la tabla `resultados/seleccion_modelo.csv` muestra el criterio aplicado. | Cuaderno 01, sección 7.3; informe, sección 3 | Adrian Felipe Grateron Ramirez |
 
 ## Auditoría a la IA
 
-Se documenta al menos un fallo real de la IA en el propio proyecto: salida literal (o captura con fecha y herramienta), ubicación en el cuaderno, corrección y fundamento.
+Se documentan tres casos. Los dos primeros son fallos reales del propio proyecto; el tercero es inducido y se declara como tal. Cada uno se reproduce en `01_centinela_fase1_mlp.ipynb`, sección 10.
+
+### Caso A · Fallo real con métrica de decisión (entrada 15)
 
 | Campo | Detalle |
 | --- | --- |
-| Fallo de la IA | La IA (Claude, 2026-10-31) propuso descargar RoCoLe desde `https://prod-dcd-datasets-cache-zipfiles.s3.eu-west-1.amazonaws.com/c5yvn32dzg-2.zip`, una URL que no aparece en la página del DOI. |
-| Evidencia de origen | Salida literal al ejecutar el cuaderno en VS Code: `HTTPError: 403 Client Error: Forbidden for url: https://prod-dcd-datasets-cache-zipfiles.s3.eu-west-1.amazonaws.com/c5yvn32dzg-2.zip` |
-| Celda o sección afectada | `00_prueba_acoplamiento.ipynb`, sección 1 (descarga de RoCoLe) |
-| Corrección | Descarga con la API pública de Mendeley Data (`/public-api/datasets/c5yvn32dzg/files`) y, como respaldo, el .zip de «Download All» guardado a mano en `datos/`. |
-| Fundamento y medición | El test de procedencia exige que la descarga salga del productor primario y sea trazable: una URL no documentada no cumple esa condición. _(Para el nivel Estratégico, la auditoría debe reproducirse con un fallo que afecte una métrica de decisión del modelo; este caso cubre el nivel Autónomo.)_ |
+| Fallo de la IA | Claude Code (2026-11-07) calculó los ejes a* y b* de CIELAB leyendo el arreglo de Pillow como `uint8` y restando 128. |
+| Evidencia de origen | Salida literal de la IA: `lab = np.asarray(im.convert("LAB"), dtype=np.float32)[m]` · `lab[:, 1].mean() - 128, lab[:, 2].mean() - 128`. Síntoma: `lab_a_media` ≈ +98 en hojas sanas (cuaderno 01, celda «Valores en hojas sanas», sección 10.A). |
+| Celda o sección afectada | Cuaderno 01, sección 2 (`rasgos_foto`) y rasgos `lab_a_media`, `lab_b_media`. |
+| Corrección | `np.asarray(im.convert("LAB")).view(np.int8)`: Pillow guarda a* y b* como enteros con signo. |
+| Fundamento y medición | Una celda entrena el mismo modelo final, con la misma semilla y la misma partición, con los rasgos de la IA y con los corregidos, y compara la pérdida mínima, el AUC, el *recall* de roya y la matriz en validación (`resultados/auditoria_lab.csv`). La prueba no se reutiliza. |
+
+### Caso B · Fallo real (entradas 2 y 5)
+
+| Campo | Detalle |
+| --- | --- |
+| Fallo de la IA | Claude (2026-10-31) afirmó que RoCoLe «no tiene fecha por imagen». |
+| Evidencia de origen | Salida literal en la entrada 2; el EXIF trae la fecha de toma de las 1.560 fotos. |
+| Celda o sección afectada | Propuesta, sección 5; cuaderno 01, secciones 1.2, 9.1 y 10.B. |
+| Corrección | Leer el EXIF: la clave pasa a ser por muestra (sitio, día de toma) y el error se reporta por día. |
+
+### Caso C · Auditoría inducida y declarada (entrada 16)
+
+Partición aleatoria por foto frente a partición agrupada por planta ∪ duplicados, con la misma semilla y el mismo modelo. Se reportan las plantas compartidas entre entrenamiento y prueba y el AUC en prueba (`resultados/auditoria_particion.csv`).
+
+### Caso anterior (Propuesta de Datos)
+
+La URL de S3 no documentada que devolvió `403 Forbidden` (entrada 4) sigue registrada como fallo real del Paso 0; no afecta una métrica del modelo.
 
 ## Declaración de no uso
 
@@ -39,3 +65,13 @@ _(Solo si un integrante no usó IA.)_
 ### Evidencia de las entradas 6 a 9
 
 Las correcciones de Claude Code se ven en el historial del repositorio, al comparar el cuaderno del commit `7e2d743` (versión escrita por Claude) con el del commit `83171e2` (versión revisada por Claude Code), en las secciones 1, 2, 3 y 4.
+
+### Firmas
+
+Cada integrante declara que revisó las entradas que firma y responde por ellas en la sustentación.
+
+| Integrante | Firma | Fecha |
+| --- | --- | --- |
+| Jaime Andres Garcia Barros | | |
+| Adrian Felipe Grateron Ramirez | | |
+| Jhonatan Smith Doncel Murillo | | |

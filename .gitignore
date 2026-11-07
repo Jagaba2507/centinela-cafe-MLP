@@ -5,3 +5,5 @@ __pycache__/
 # Notas de trabajo locales
 00_Guia_Centinela_Fase1.md
 correo_profesor.txt
+checkpoints/*.pt
+!checkpoints/centinela_fase1_final.pt
