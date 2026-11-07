@@ -1,0 +1,2 @@
+intento,n_train,ocultas,epocas,lr,sobreajusta,min_antes_80pct,sube_al_final,train_sigue_bajando,epoca_min_val,perdida_min_val,perdida_val_final
+1,202,"(256, 128)",800,0.003,True,True,True,True,6,0.5618232488632202,4.054315567016602

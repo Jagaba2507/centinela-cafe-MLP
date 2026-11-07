@@ -1,0 +1,597 @@
+{
+ "fecha_ejecucion": "2026-11-07T18:12:29",
+ "semilla": 42,
+ "versiones": {
+  "torch": "2.15.0+cpu",
+  "numpy": "2.5.4",
+  "pandas": "3.0.6"
+ },
+ "huella": {
+  "fotos_totales": 1560,
+  "fotos_excluidas_acaro": 167,
+  "fotos_modelo": 1393,
+  "sanas": 791,
+  "roya": 602,
+  "plantas": 390,
+  "grupos": 348,
+  "dias_toma": 5,
+  "celulares": 4,
+  "fotos_sha_repetido": 134,
+  "pares_casi_duplicados": 75
+ },
+ "rasgos": [
+  "R_media",
+  "G_media",
+  "B_media",
+  "R_std",
+  "G_std",
+  "B_std",
+  "H_media",
+  "S_media",
+  "V_media",
+  "H_std",
+  "S_std",
+  "V_std",
+  "pct_amarillo_naranja",
+  "pct_marron",
+  "exg_media",
+  "lab_a_media",
+  "lab_b_media",
+  "gris_std",
+  "laplaciano_media"
+ ],
+ "particion": [
+  {
+   "subconjunto": "entrenamiento",
+   "fotos": 1008,
+   "plantas": 286,
+   "prop_roya": 0.424
+  },
+  {
+   "subconjunto": "prueba",
+   "fotos": 186,
+   "plantas": 49,
+   "prop_roya": 0.478
+  },
+  {
+   "subconjunto": "validacion",
+   "fotos": 199,
+   "plantas": 55,
+   "prop_roya": 0.432
+  }
+ ],
+ "confusores": [
+  {
+   "variable": "dia",
+   "chi2": 7.9175,
+   "p": 0.0946,
+   "gl": 4,
+   "V_cramer": 0.0754
+  },
+  {
+   "variable": "celular",
+   "chi2": 9.6505,
+   "p": 0.0218,
+   "gl": 3,
+   "V_cramer": 0.0832
+  },
+  {
+   "variable": "cara",
+   "chi2": 0.475,
+   "p": 0.4907,
+   "gl": 1,
+   "V_cramer": 0.0185
+  },
+  {
+   "variable": "cultivo",
+   "chi2": 13.7625,
+   "p": 0.2464,
+   "gl": 11,
+   "V_cramer": 0.0994
+  }
+ ],
+ "eda_decisiones": [
+  {
+   "hallazgo": "Clases 57/43 (sana/roya); dentro de la roya, nivel 4 con muy pocas fotos",
+   "decision": "Partición estratificada por clase; recall reportado por nivel de severidad; sin pos_weight porque el desbalance binario es moderado"
+  },
+  {
+   "hallazgo": "4 fotos por planta y fotos duplicadas (SHA-256 / dHash)",
+   "decision": "Partición agrupada por planta ∪ duplicados (StratifiedGroupKFold): ninguna planta ni copia cruza subconjuntos"
+  },
+  {
+   "hallazgo": "Escalas muy distintas (de ~0,01 a ~158)",
+   "decision": "StandardScaler ajustado solo con entrenamiento, después de partir"
+  },
+  {
+   "hallazgo": "Sin faltantes en la tabla de rasgos",
+   "decision": "No se imputa"
+  },
+  {
+   "hallazgo": "Atípicos IQR concentrados en hojas con roya avanzada (lesión extensa)",
+   "decision": "Se conservan: son biológicos, no errores; quitarlos borraría los casos más graves"
+  },
+  {
+   "hallazgo": "Pares muy correlacionados (|ρ| > 0,9): 11",
+   "decision": "Se conservan: el MLP tolera colinealidad y la Fase 1 no interpreta coeficientes"
+  },
+  {
+   "hallazgo": "Clase vs día / celular / cara: ver V de Cramér",
+   "decision": "Día, celular y cara no entran como rasgos; el error se reporta por día y por cara (sección 9)"
+  },
+  {
+   "hallazgo": "pct_amarillo_naranja separa las clases por sí solo",
+   "decision": "Se reporta como línea base de escalar crudo, con umbral elegido en validación"
+  }
+ ],
+ "pares_alta_correlacion": 11,
+ "d_cohen_top": {
+  "pct_amarillo_naranja": 0.661,
+  "H_std": 0.611,
+  "pct_marron": 0.467,
+  "G_media": 0.357,
+  "lab_a_media": 0.353
+ },
+ "corridas": [
+  {
+   "corrida": "R0_base",
+   "ocultas": "(16, 8)",
+   "dropout": 0.0,
+   "lr": 0.01,
+   "weight_decay": 0.0,
+   "n_train": 1008,
+   "parada_temprana": false,
+   "epocas_ejecutadas": 50,
+   "epoca_min_val": 19,
+   "perdida_min_val": 0.5564023852348328,
+   "perdida_train_en_min": 0.5278545022010803,
+   "brecha_en_min": 0.02854788303375244,
+   "brecha_final": 0.2785636782646179,
+   "auc_val": 0.8059271455031899
+  },
+  {
+   "corrida": "C_8x4",
+   "ocultas": "(8, 4)",
+   "dropout": 0.2,
+   "lr": 0.01,
+   "weight_decay": 0.0,
+   "n_train": 1008,
+   "parada_temprana": true,
+   "epocas_ejecutadas": 71,
+   "epoca_min_val": 41,
+   "perdida_min_val": 0.5638935565948486,
+   "perdida_train_en_min": 0.5368530750274658,
+   "brecha_en_min": 0.027040481567382812,
+   "brecha_final": 0.164510577917099,
+   "auc_val": 0.8160115250051452
+  },
+  {
+   "corrida": "C_16x8",
+   "ocultas": "(16, 8)",
+   "dropout": 0.2,
+   "lr": 0.01,
+   "weight_decay": 0.0,
+   "n_train": 1008,
+   "parada_temprana": true,
+   "epocas_ejecutadas": 68,
+   "epoca_min_val": 38,
+   "perdida_min_val": 0.5447006821632385,
+   "perdida_train_en_min": 0.4892010986804962,
+   "brecha_en_min": 0.05549958348274231,
+   "brecha_final": 0.24974796175956726,
+   "auc_val": 0.868337106400494
+  },
+  {
+   "corrida": "C_64x32",
+   "ocultas": "(64, 32)",
+   "dropout": 0.2,
+   "lr": 0.01,
+   "weight_decay": 0.0,
+   "n_train": 1008,
+   "parada_temprana": true,
+   "epocas_ejecutadas": 49,
+   "epoca_min_val": 19,
+   "perdida_min_val": 0.5303972959518433,
+   "perdida_train_en_min": 0.4615855813026428,
+   "brecha_en_min": 0.06881171464920044,
+   "brecha_final": 0.29690760374069214,
+   "auc_val": 0.8614941345955959
+  },
+  {
+   "corrida": "R1_sobreajuste",
+   "ocultas": "(256, 128)",
+   "dropout": 0.0,
+   "lr": 0.003,
+   "weight_decay": 0.0,
+   "n_train": 202,
+   "parada_temprana": false,
+   "epocas_ejecutadas": 800,
+   "epoca_min_val": 6,
+   "perdida_min_val": 0.5618232488632202,
+   "perdida_train_en_min": 0.5059173703193665,
+   "brecha_en_min": 0.05590587854385376,
+   "brecha_final": 4.054284566671413,
+   "auc_val": 0.8112780407491252
+  },
+  {
+   "corrida": "R2_dropout",
+   "ocultas": "(256, 128)",
+   "dropout": 0.5,
+   "lr": 0.003,
+   "weight_decay": 0.0,
+   "n_train": 202,
+   "parada_temprana": true,
+   "epocas_ejecutadas": 60,
+   "epoca_min_val": 10,
+   "perdida_min_val": 0.5634949803352356,
+   "perdida_train_en_min": 0.4939005970954895,
+   "brecha_en_min": 0.0695943832397461,
+   "brecha_final": 0.6590290069580078,
+   "auc_val": 0.8148796048569664
+  },
+  {
+   "corrida": "R3_red_pequena",
+   "ocultas": "(16, 8)",
+   "dropout": 0.0,
+   "lr": 0.003,
+   "weight_decay": 0.0,
+   "n_train": 202,
+   "parada_temprana": true,
+   "epocas_ejecutadas": 117,
+   "epoca_min_val": 67,
+   "perdida_min_val": 0.5468661785125732,
+   "perdida_train_en_min": 0.41582435369491577,
+   "brecha_en_min": 0.13104182481765747,
+   "brecha_final": 0.4189482033252716,
+   "auc_val": 0.8169376414900185
+  },
+  {
+   "corrida": "R4_L2_dropout",
+   "ocultas": "(256, 128)",
+   "dropout": 0.3,
+   "lr": 0.003,
+   "weight_decay": 0.001,
+   "n_train": 202,
+   "parada_temprana": true,
+   "epocas_ejecutadas": 58,
+   "epoca_min_val": 8,
+   "perdida_min_val": 0.5603024363517761,
+   "perdida_train_en_min": 0.4945448040962219,
+   "brecha_en_min": 0.0657576322555542,
+   "brecha_final": 0.9185266941785812,
+   "auc_val": 0.8177608561432395
+  }
+ ],
+ "modelo_final": {
+  "nombre": "C_16x8",
+  "corrida": "C_16x8",
+  "ocultas": "(16, 8)",
+  "dropout": 0.2,
+  "lr": 0.01,
+  "weight_decay": 0.0,
+  "n_train": 1008,
+  "parada_temprana": true,
+  "epocas_ejecutadas": 68,
+  "epoca_min_val": 38,
+  "perdida_min_val": 0.5447006821632385,
+  "perdida_train_en_min": 0.4892010986804962,
+  "brecha_en_min": 0.05549958348274231,
+  "brecha_final": 0.24974796175956726,
+  "auc_val": 0.868337106400494
+ },
+ "seleccion_modelo": [
+  {
+   "candidato": "C_8x4",
+   "ocultas": "(8, 4)",
+   "parametros": 201,
+   "perdida_min_val": 0.5638935565948486,
+   "epoca_min_val": 41,
+   "costo_val": 83,
+   "umbral_val": 0.23,
+   "auc_val": 0.8160115250051452,
+   "empate_practico": false,
+   "elegido": false
+  },
+  {
+   "candidato": "C_16x8",
+   "ocultas": "(16, 8)",
+   "parametros": 465,
+   "perdida_min_val": 0.5447006821632385,
+   "epoca_min_val": 38,
+   "costo_val": 77,
+   "umbral_val": 0.22,
+   "auc_val": 0.868337106400494,
+   "empate_practico": false,
+   "elegido": true
+  },
+  {
+   "candidato": "C_64x32",
+   "ocultas": "(64, 32)",
+   "parametros": 3393,
+   "perdida_min_val": 0.5303972959518433,
+   "epoca_min_val": 19,
+   "costo_val": 82,
+   "umbral_val": 0.23,
+   "auc_val": 0.8614941345955959,
+   "empate_practico": false,
+   "elegido": false
+  }
+ ],
+ "nota_seleccion": "Se eligió C_16x8 (16, 8) (465 parámetros) porque no hay empate práctico y es el de menor costo de errores en validación. C_64x32 tuvo la menor pérdida (0.5304 frente a 0.5447) pero un costo de errores de 82 frente a 77 y 3393 parámetros frente a 465: se prioriza el costo para el cliente y la red más simple.",
+ "comparacion_val": [
+  {
+   "modelo": "MLP C_16x8",
+   "auc_val": 0.868337106400494,
+   "costo_val": 77
+  },
+  {
+   "modelo": "Escalar crudo pct_amarillo_naranja",
+   "auc_val": 0.8624717019962955,
+   "costo_val": 74
+  }
+ ],
+ "lectura_linea_base": "En validación el MLP y el escalar empatan en la práctica (costo 77 frente a 74; AUC 0.868 frente a 0.862). En prueba el costo fue 61 para el MLP y 35 para el escalar.",
+ "sesgo_pct_amarillo": {
+  "ceros_pct": 0.25396825396825395,
+  "asimetria": 4.6499650577080915
+ },
+ "verificacion_sobreajuste": [
+  {
+   "intento": 1,
+   "n_train": 202,
+   "ocultas": "(256, 128)",
+   "epocas": 800,
+   "lr": 0.003,
+   "sobreajusta": true,
+   "min_antes_80pct": true,
+   "sube_al_final": true,
+   "train_sigue_bajando": true,
+   "epoca_min_val": 6,
+   "perdida_min_val": 0.5618232488632202,
+   "perdida_val_final": 4.054315567016602
+  }
+ ],
+ "curva_aprendizaje": [
+  {
+   "fraccion": 0.25,
+   "n_train": 253,
+   "perdida_min_val": 0.5495606064796448,
+   "costo_val": 99,
+   "auc_val": 0.817349248816629
+  },
+  {
+   "fraccion": 0.5,
+   "n_train": 513,
+   "perdida_min_val": 0.5407553911209106,
+   "costo_val": 77,
+   "auc_val": 0.8580983741510598
+  },
+  {
+   "fraccion": 0.75,
+   "n_train": 758,
+   "perdida_min_val": 0.5314640998840332,
+   "costo_val": 78,
+   "auc_val": 0.8686972628112781
+  },
+  {
+   "fraccion": 1.0,
+   "n_train": 1008,
+   "perdida_min_val": 0.5447006821632385,
+   "costo_val": 77,
+   "auc_val": 0.868337106400494
+  }
+ ],
+ "lectura_curva_aprendizaje": "la pérdida no mejora en el último tramo (sube un poco, dentro del ruido de una sola semilla): quitar algo de entrenamiento cambiaría poco el modelo; el límite está en los rasgos, no en la cantidad de fotos",
+ "costos": {
+  "FN": 5,
+  "FP": 1
+ },
+ "umbral": 0.22,
+ "costo_val_umbral": 77,
+ "costo_val_05": 197,
+ "metricas_prueba": [
+  {
+   "modelo": "MLP C_16x8 (u=0.22)",
+   "exactitud": 0.8010752688172043,
+   "auc": 0.9367543148384108,
+   "precision_roya": 0.7280701754385965,
+   "recall_roya": 0.9325842696629213,
+   "f1_roya": 0.8177339901477833,
+   "precision_sana": 0.9166666666666666,
+   "recall_sana": 0.6804123711340206,
+   "f1_sana": 0.7810650887573964,
+   "VP": 83,
+   "FN": 6,
+   "FP": 31,
+   "VN": 66,
+   "costo": 61
+  },
+  {
+   "modelo": "MLP C_16x8 (u=0,50, referencia)",
+   "exactitud": 0.8548387096774194,
+   "auc": 0.9367543148384108,
+   "precision_roya": 0.984375,
+   "recall_roya": 0.7078651685393258,
+   "f1_roya": 0.8235294117647058,
+   "precision_sana": 0.7868852459016393,
+   "recall_sana": 0.9896907216494846,
+   "f1_sana": 0.8767123287671232,
+   "VP": 63,
+   "FN": 26,
+   "FP": 1,
+   "VN": 96,
+   "costo": 131
+  },
+  {
+   "modelo": "Escalar crudo pct_amarillo_naranja (u=0.0001)",
+   "exactitud": 0.8548387096774194,
+   "auc": 0.958415382833314,
+   "precision_roya": 0.7767857142857143,
+   "recall_roya": 0.9775280898876404,
+   "f1_roya": 0.8656716417910447,
+   "precision_sana": 0.972972972972973,
+   "recall_sana": 0.7422680412371134,
+   "f1_sana": 0.8421052631578947,
+   "VP": 87,
+   "FN": 2,
+   "FP": 25,
+   "VN": 72,
+   "costo": 35
+  },
+  {
+   "modelo": "Clase mayoritaria (sana)",
+   "exactitud": 0.521505376344086,
+   "auc": 0.5,
+   "precision_roya": 0.0,
+   "recall_roya": 0.0,
+   "f1_roya": 0.0,
+   "precision_sana": 0.521505376344086,
+   "recall_sana": 1.0,
+   "f1_sana": 0.6855123674911661,
+   "VP": 0,
+   "FN": 89,
+   "FP": 0,
+   "VN": 97,
+   "costo": 445
+  }
+ ],
+ "errores_severidad": [
+  {
+   "grupo": "sana (tasa de FP)",
+   "fotos": 97,
+   "detectadas": 31,
+   "recall_o_tasa_alerta": 0.32
+  },
+  {
+   "grupo": "roya nivel 1 (recall)",
+   "fotos": 43,
+   "detectadas": 38,
+   "recall_o_tasa_alerta": 0.884
+  },
+  {
+   "grupo": "roya nivel 2 (recall)",
+   "fotos": 24,
+   "detectadas": 23,
+   "recall_o_tasa_alerta": 0.958
+  },
+  {
+   "grupo": "roya nivel 3 (recall)",
+   "fotos": 18,
+   "detectadas": 18,
+   "recall_o_tasa_alerta": 1.0
+  },
+  {
+   "grupo": "roya nivel 4 (recall)",
+   "fotos": 4,
+   "detectadas": 4,
+   "recall_o_tasa_alerta": 1.0
+  }
+ ],
+ "errores_dia": [
+  {
+   "dia": "2019-04-09",
+   "fotos": 12.0,
+   "exactitud": 0.75,
+   "FN": 0.0,
+   "FP": 3.0
+  },
+  {
+   "dia": "2019-04-10",
+   "fotos": 20.0,
+   "exactitud": 0.7,
+   "FN": 1.0,
+   "FP": 5.0
+  },
+  {
+   "dia": "2019-04-11",
+   "fotos": 126.0,
+   "exactitud": 0.8412698412698413,
+   "FN": 5.0,
+   "FP": 15.0
+  },
+  {
+   "dia": "2019-05-01",
+   "fotos": 8.0,
+   "exactitud": 0.625,
+   "FN": 0.0,
+   "FP": 3.0
+  },
+  {
+   "dia": "2019-05-02",
+   "fotos": 20.0,
+   "exactitud": 0.75,
+   "FN": 0.0,
+   "FP": 5.0
+  }
+ ],
+ "errores_cara": [
+  {
+   "cara": "envés",
+   "fotos": 91.0,
+   "exactitud": 0.7912087912087912,
+   "FN": 1.0,
+   "FP": 18.0
+  },
+  {
+   "cara": "haz",
+   "fotos": 95.0,
+   "exactitud": 0.8105263157894737,
+   "FN": 5.0,
+   "FP": 13.0
+  }
+ ],
+ "importancia_top": {
+  "pct_amarillo_naranja": 0.3205,
+  "H_std": 0.0994,
+  "R_std": 0.0458,
+  "S_std": 0.0368,
+  "B_std": 0.031
+ },
+ "auditoria_lab": [
+  {
+   "version": "recomendacion_lab_sin_signo",
+   "perdida_min_val": 0.5535272359848022,
+   "auc_val": 0.8229059477258696,
+   "umbral": 0.29,
+   "recall_roya_val": 0.872093023255814,
+   "VP": 75,
+   "FN": 11,
+   "FP": 37,
+   "VN": 76,
+   "costo_val": 92
+  },
+  {
+   "version": "corregida_lab_int8",
+   "perdida_min_val": 0.5447006821632385,
+   "auc_val": 0.868337106400494,
+   "umbral": 0.22,
+   "recall_roya_val": 0.9418604651162791,
+   "VP": 81,
+   "FN": 5,
+   "FP": 52,
+   "VN": 61,
+   "costo_val": 77
+  }
+ ],
+ "auditoria_fecha": {
+  "fotos_con_fecha": 1560,
+  "total": 1560,
+  "dias_distintos": 5
+ },
+ "auditoria_particion": [
+  {
+   "version": "Recomendada: partición aleatoria por foto",
+   "plantas_train∩prueba": 160,
+   "grupos_train∩prueba": 146,
+   "auc_prueba": 0.927077497665733,
+   "recall_roya_u0.5": 0.8222222222222222
+  },
+  {
+   "version": "Corregida: agrupada por planta ∪ duplicados",
+   "plantas_train∩prueba": 0,
+   "grupos_train∩prueba": 0,
+   "auc_prueba": 0.9367543148384108,
+   "recall_roya_u0.5": 0.7078651685393258
+  }
+ ]
+}

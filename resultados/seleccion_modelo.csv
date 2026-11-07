@@ -1,0 +1,4 @@
+candidato,ocultas,parametros,perdida_min_val,epoca_min_val,costo_val,umbral_val,auc_val,empate_practico,elegido
+C_8x4,"(8, 4)",201,0.5638935565948486,41,83,0.23,0.8160115250051452,False,False
+C_16x8,"(16, 8)",465,0.5447006821632385,38,77,0.22,0.868337106400494,False,True
+C_64x32,"(64, 32)",3393,0.5303972959518433,19,82,0.23,0.8614941345955959,False,False
