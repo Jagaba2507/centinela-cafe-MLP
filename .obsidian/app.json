@@ -1,0 +1,13 @@
+{
+  "newFileLocation": "folder",
+  "newFileFolderPath": "notas",
+  "attachmentFolderPath": "resultados/figuras",
+  "userIgnoreFilters": [
+    "datos/",
+    "checkpoints/",
+    ".git/",
+    ".ipynb_checkpoints/"
+  ],
+  "showUnsupportedFiles": false,
+  "alwaysUpdateLinks": true
+}

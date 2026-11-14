@@ -8,7 +8,7 @@ Sistema de alerta temprana de **roya** (*Hemileia vastatrix*) en hojas de café 
 | --- | --- | --- |
 | Paso 0 · Propuesta de Datos | [`propuesta-de-datos-fase1.md`](propuesta-de-datos-fase1.md) y `00_prueba_acoplamiento.ipynb` (anexos A y B) | Enviada; pendiente de aprobación del docente |
 | **Fase 1** · MLP sobre rasgos tabulares de la imagen | [`01_centinela_fase1_mlp.ipynb`](01_centinela_fase1_mlp.ipynb) · [`informe/Informe_Fase1.pdf`](informe/Informe_Fase1.pdf) · [`bitacora_ia/bitacora-ia-fase1.md`](bitacora_ia/bitacora-ia-fase1.md) · [`presentacion_fase1.html`](presentacion_fase1.html) | Entregada |
-| Fase 2 · CNN (imagen) + LSTM/GRU (NASA POWER) + fusión | — | Pendiente |
+| Fase 2 · CNN (imagen) + LSTM/GRU (NASA POWER) + fusión | [`fase2/README.md`](fase2/README.md) (plan) · [`fase2/ajustes_fase1.md`](fase2/ajustes_fase1.md) · [`bitacora_ia/bitacora-ia-fase2.md`](bitacora_ia/bitacora-ia-fase2.md) | En diseño |
 
 **Objetivo binario:** `y = 1` si la hoja tiene roya (niveles 1–4) y `0` si está sana. Las hojas con ácaro rojo se excluyen (otra plaga).
 
@@ -16,7 +16,7 @@ Sistema de alerta temprana de **roya** (*Hemileia vastatrix*) en hojas de café 
 
 En hojas nuevas, el modelo detectó 83 de 89 hojas con roya (*recall* 0,933) y dio 31 falsas alarmas en 97 hojas sanas, con umbral 0,22 elegido en validación.
 
-Una regla simple de color rinde igual en validación (costo 77 frente a 74). Superar a ambos en el nivel 1 de roya es la meta de la Fase 2.
+Una regla simple de color («¿hay píxeles color pústula?») empata con el MLP en validación (costo 77 frente a 74) y en prueba fue mejor (costo 35 frente a 61; AUC 0,958 frente a 0,937). Superar a ambos en el nivel 1 de roya es la meta de la Fase 2.
 
 ## Qué hace el cuaderno de la Fase 1
 
@@ -52,11 +52,20 @@ Si PyTorch no está instalado, abre `instalar_entorno.ipynb` y ejecútalo una ve
 ├── 01_centinela_fase1_mlp.ipynb     # Fase 1: pasos 1 a 5 y auditoría a la IA
 ├── propuesta-de-datos-fase1.md      # Propuesta de Datos (con anexos)
 ├── scripts/descargar_datos.py       # Descarga desde la fuente primaria (el repositorio no incluye datos)
+├── scripts/generar_figura1.py       # Figura 1 (tamaño del efecto y señal por severidad) sin ejecutar el cuaderno
+├── scripts/generar_vault.py         # Notas automáticas del vault de Obsidian (código, resultados, referencias)
+├── scripts/verificar_ajustes_fase1.py  # Verificación de los ajustes del 2026-11-14
+├── src/figuras.py                   # Funciones de figuras compartidas por cuaderno y scripts
 ├── resultados/                      # Tablas CSV, resultados.json y figuras/
 ├── checkpoints/                     # Modelo final (.pt)
 ├── informe/                         # generar_informe.py e Informe_Fase1.pdf
-└── bitacora_ia/                     # Bitácora de IA con auditoría y firmas
+├── bitacora_ia/                     # Bitácoras de IA (Fase 1 y Fase 2)
+├── fase2/                           # Plan de la Fase 2 y ajustes a la Fase 1
+├── notas/                           # Vault de Obsidian: decisiones, mapas del código, referencias
+└── referencias/centinela.bib        # Referencias para importar en Zotero (Better BibTeX)
 ```
+
+**Trazabilidad.** Abre esta carpeta como vault de Obsidian y empieza en `notas/00 Inicio.md`. Las instrucciones para Zotero están en `notas/Cómo usar este vault.md`.
 
 ## Datos y licencias
 

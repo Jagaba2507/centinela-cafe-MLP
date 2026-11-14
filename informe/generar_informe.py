@@ -21,6 +21,8 @@ SALIDA = os.path.join(RAIZ, "informe", "Informe_Fase1.pdf")
 
 with open(os.path.join(RES, "resultados.json"), encoding="utf-8") as f:
     R = json.load(f)
+with open(os.path.join(RES, "figura1_resumen.json"), encoding="utf-8") as f:   # scripts/generar_figura1.py
+    F1 = json.load(f)
 
 def n(x, d=3):
     """Número con coma decimal (convención en español)."""
@@ -113,7 +115,18 @@ E += [P("2. Datos", h1),
         f"distintas. Por eso la partición 70/15/15 se agrupa por planta y por copia ({H['grupos']} grupos). Quedan "
         f"{part['entrenamiento']['fotos']} fotos de entrenamiento, {part['validacion']['fotos']} de validación y "
         f"{part['prueba']['fotos']} de prueba."),
-      figura("eda_distribuciones.png", 12, "Figura 1. Distribución de cada rasgo en hojas sanas y con roya.")]
+      P(f"<b>Qué muestra la Figura 1.</b> Solo {F1['n_efecto_mediano']} de los {F1['n_rasgos']} rasgos separan las clases "
+        f"con un efecto mediano (umbrales de Cohen, 1988): la proporción de píxeles color pústula (d = {n(F1['d']['pct_amarillo_naranja'],2)}) y la "
+        f"variación del tono (d = {n(F1['d']['H_std'],2)}). {F1['n_efecto_pequeno_o_menos']} tienen |d| &lt; 0,2. La roya "
+        f"no cambia el color promedio de la hoja: le agrega manchas. Por eso la proporción de píxeles color pústula es la "
+        f"línea base de escalar crudo, y por eso el MLP no la supera (sección 4)."),
+      P(f"El panel B muestra que esa señal crece con la severidad, pero en el nivel 1 la mancha ocupa una mediana del "
+        f"{n(F1['por_severidad'][1]['mediana_pct'],2)} % de la hoja, y el {pct(F1['nivel1_bajo_p90_sanas'],0)} de esas "
+        f"hojas no supera la línea que deja debajo al 90 % de las sanas. Un promedio sobre toda la hoja diluye una lesión "
+        f"tan pequeña: la Fase 2 la buscará con una CNN que localice la pústula."),
+      figura("eda_distribuciones.png", 16.5, "Figura 1. A: cuánto separa cada rasgo las hojas sanas de las que tienen "
+             "roya (diferencia de medias en desviaciones estándar, con IC 95 % por planta). B: proporción de píxeles color "
+             "pústula por nivel de severidad.")]
 
 # ---------------- 3 ----------------
 filas_c = [["Corrida", "Ocultas", "Dropout / L2", "N entren.", "Época mín. val", "Pérdida mín. val",
@@ -201,7 +214,8 @@ E += [P("5. Decisión recomendada y riesgos éticos", h1),
       P("Por transparencia, al cliente se le entregan los falsos negativos, los falsos positivos y el <i>recall</i> por "
         "severidad, no solo la exactitud. Por beneficio social, que incluye el ambiente, el umbral no se baja sin límite."),
       P(f"<b>Decisión:</b> usar la alerta con el umbral {n(u,2)} y la regla «alerta, luego verificación en campo». La "
-        f"regla de color rinde igual y es más fácil de explicar, así que se le presenta al técnico como alternativa."),
+        f"regla de color empató en validación, fue mejor en prueba y es más fácil de explicar, así que se le presenta al "
+        f"técnico como alternativa."),
       P(f"La meta de la Fase 2 queda fijada: superar a ambos en el <i>recall</i> del nivel 1, que hoy es "
         f"{n(roya_sev['roya nivel 1 (recall)']['recall_o_tasa_alerta'],2)}. La razón de costos 5:1 es un supuesto que "
         f"se revisará con los técnicos."),
@@ -212,8 +226,11 @@ E += [P("5. Decisión recomendada y riesgos éticos", h1),
         f"que bajaba el AUC de validación a {n(alab[0]['auc_val'])}; corregido, sube a {n(alab[1]['auc_val'])}."),
       Spacer(1, 4), P("Referencias", h1)]
 for r in [
+    "Cohen, J. (1988). <i>Statistical power analysis for the behavioral sciences</i> (2.ª ed.). Lawrence Erlbaum "
+    "Associates.",
     "Guío Español, A., Tamayo Uribe, E., Gómez Ayerbe, P., &amp; Mujica, M. P. (2021). <i>Marco ético para la inteligencia "
-    "artificial en Colombia</i>. Consejería Presidencial para Asuntos Económicos y Transformación Digital.",
+    "artificial en Colombia</i>. Departamento Administrativo de la Presidencia de la República. "
+    "https://dapre.presidencia.gov.co/TD/MARCO-ETICO-PARA-LA-INTELIGENCIA-ARTIFICIAL-EN-COLOMBIA-2021.pdf",
     "NASA Langley Research Center. (2026). <i>Prediction of Worldwide Energy Resources (POWER) Project</i> [Conjunto de "
     "datos y API]. https://power.larc.nasa.gov/",
     "Parraga-Alava, J., Cusme, K., Loor, A., &amp; Santander, E. (2019a). <i>RoCoLe: A robusta coffee leaf images dataset</i> "

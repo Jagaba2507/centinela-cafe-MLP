@@ -7,3 +7,6 @@ __pycache__/
 correo_profesor.txt
 checkpoints/*.pt
 !checkpoints/centinela_fase1_final.pt
+
+# Obsidian: estado personal de pestañas
+.obsidian/workspace*.json
