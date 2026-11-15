@@ -1,0 +1,604 @@
+{
+ "fecha_ejecucion": "2026-11-14T21:40:12",
+ "semilla": 42,
+ "prueba_rapida": false,
+ "dispositivo": "cpu",
+ "versiones": {
+  "torch": "2.15.0+cpu",
+  "torchvision": "0.29.2+cpu"
+ },
+ "clases": [
+  "sana",
+  "leve",
+  "moderada_severa"
+ ],
+ "tam_recorte": 224,
+ "particion": {
+  "sana": {
+   "entrenamiento": 581,
+   "prueba": 97,
+   "validacion": 113,
+   "All": 791
+  },
+  "leve": {
+   "entrenamiento": 254,
+   "prueba": 43,
+   "validacion": 47,
+   "All": 344
+  },
+  "moderada_severa": {
+   "entrenamiento": 173,
+   "prueba": 46,
+   "validacion": 39,
+   "All": 258
+  },
+  "All": {
+   "entrenamiento": 1008,
+   "prueba": 186,
+   "validacion": 199,
+   "All": 1393
+  }
+ },
+ "rama_a": {
+  "arquitecturas": [
+   {
+    "arquitectura": "resnet50",
+    "parametros_M": 23.51,
+    "capas_conv_lineales": 53,
+    "dim_embedding": 2048,
+    "ms_por_foto_224px": 89.68,
+    "imagenet_top1": 80.86
+   },
+   {
+    "arquitectura": "efficientnet_b0",
+    "parametros_M": 4.01,
+    "capas_conv_lineales": 81,
+    "dim_embedding": 1280,
+    "ms_por_foto_224px": 40.02,
+    "imagenet_top1": 77.69
+   }
+  ],
+  "comparacion_val": [
+   {
+    "arquitectura": "resnet50",
+    "estrategia": "FE",
+    "parametros_entrenables": 6147,
+    "macro_f1_val": 0.787,
+    "recall_leve_val": 0.723,
+    "auc_roya_val": 0.922,
+    "umbral_val": 0.39,
+    "costo_val": 74,
+    "segundos": 133.248
+   },
+   {
+    "arquitectura": "efficientnet_b0",
+    "estrategia": "FE",
+    "parametros_entrenables": 3843,
+    "macro_f1_val": 0.737,
+    "recall_leve_val": 0.745,
+    "auc_roya_val": 0.912,
+    "umbral_val": 0.27,
+    "costo_val": 78,
+    "segundos": 73.752
+   },
+   {
+    "arquitectura": "resnet50",
+    "estrategia": "FT",
+    "parametros_entrenables": 14970883,
+    "macro_f1_val": 0.789,
+    "recall_leve_val": 0.681,
+    "auc_roya_val": 0.941,
+    "umbral_val": 0.23,
+    "costo_val": 52,
+    "segundos": 1592.409
+   },
+   {
+    "arquitectura": "efficientnet_b0",
+    "estrategia": "FT",
+    "parametros_entrenables": 3159583,
+    "macro_f1_val": 0.831,
+    "recall_leve_val": 0.745,
+    "auc_roya_val": 0.947,
+    "umbral_val": 0.17,
+    "costo_val": 48,
+    "segundos": 1226.515
+   }
+  ],
+  "modelo_elegido": "efficientnet_b0 · FT",
+  "umbral": 0.17,
+  "prueba_por_clase": [
+   {
+    "clase": "sana",
+    "precision": 0.979,
+    "recall": 0.959,
+    "f1": 0.969,
+    "fotos": 97
+   },
+   {
+    "clase": "leve",
+    "precision": 0.652,
+    "recall": 0.698,
+    "f1": 0.674,
+    "fotos": 43
+   },
+   {
+    "clase": "moderada_severa",
+    "precision": 0.756,
+    "recall": 0.739,
+    "f1": 0.747,
+    "fotos": 46
+   }
+  ],
+  "matriz_confusion_prueba": [
+   [
+    93,
+    4,
+    0
+   ],
+   [
+    2,
+    30,
+    11
+   ],
+   [
+    0,
+    12,
+    34
+   ]
+  ],
+  "prueba_vs_fase1": [
+   {
+    "modelo": "CNN efficientnet_b0 · FT (u=0.17)",
+    "exactitud": 0.9032,
+    "auc": 0.9954,
+    "recall_roya": 0.9888,
+    "precision_roya": 0.8381,
+    "VP": 88,
+    "FN": 1,
+    "FP": 17,
+    "VN": 80,
+    "costo": 22
+   },
+   {
+    "modelo": "MLP C_16x8 (u=0.22)",
+    "exactitud": 0.8011,
+    "auc": 0.9368,
+    "recall_roya": 0.9326,
+    "precision_roya": 0.7281,
+    "VP": 83,
+    "FN": 6,
+    "FP": 31,
+    "VN": 66,
+    "costo": 61
+   },
+   {
+    "modelo": "Escalar crudo pct_amarillo_naranja (u=0.0001)",
+    "exactitud": 0.8548,
+    "auc": 0.9584,
+    "recall_roya": 0.9775,
+    "precision_roya": 0.7768,
+    "VP": 87,
+    "FN": 2,
+    "FP": 25,
+    "VN": 72,
+    "costo": 35
+   },
+   {
+    "modelo": "Clase mayoritaria (sana)",
+    "exactitud": 0.5215,
+    "auc": 0.5,
+    "recall_roya": 0.0,
+    "precision_roya": 0.0,
+    "VP": 0,
+    "FN": 89,
+    "FP": 0,
+    "VN": 97,
+    "costo": 445
+   }
+  ],
+  "alerta_por_severidad": [
+   {
+    "index": "sana (tasa de FP)",
+    "fotos": 97,
+    "alertas": 17,
+    "tasa": 0.175,
+    "tasa_mlp_fase1": 0.32
+   },
+   {
+    "index": "roya nivel 1 (recall)",
+    "fotos": 43,
+    "alertas": 42,
+    "tasa": 0.977,
+    "tasa_mlp_fase1": 0.884
+   },
+   {
+    "index": "roya nivel 2 (recall)",
+    "fotos": 24,
+    "alertas": 24,
+    "tasa": 1.0,
+    "tasa_mlp_fase1": 0.958
+   },
+   {
+    "index": "roya nivel 3 (recall)",
+    "fotos": 18,
+    "alertas": 18,
+    "tasa": 1.0,
+    "tasa_mlp_fase1": 1.0
+   },
+   {
+    "index": "roya nivel 4 (recall)",
+    "fotos": 4,
+    "alertas": 4,
+    "tasa": 1.0,
+    "tasa_mlp_fase1": 1.0
+   }
+  ],
+  "errores_celular": [
+   {
+    "celular": "SM-G610M",
+    "fotos": 18.0,
+    "exactitud": 0.944,
+    "FN": 1.0,
+    "FP": 0.0,
+    "prop_roya_real": 0.5
+   },
+   {
+    "celular": "SM-J200M",
+    "fotos": 41.0,
+    "exactitud": 0.829,
+    "FN": 0.0,
+    "FP": 7.0,
+    "prop_roya_real": 0.488
+   },
+   {
+    "celular": "SM-J320H",
+    "fotos": 20.0,
+    "exactitud": 0.9,
+    "FN": 0.0,
+    "FP": 2.0,
+    "prop_roya_real": 0.5
+   },
+   {
+    "celular": "SM-J700M",
+    "fotos": 107.0,
+    "exactitud": 0.925,
+    "FN": 0.0,
+    "FP": 8.0,
+    "prop_roya_real": 0.467
+   }
+  ],
+  "gradcam_por_clase": {
+   "energia_en_hoja": {
+    "leve": 0.6784,
+    "moderada_severa": 0.596,
+    "sana": 0.5488
+   },
+   "area_hoja": {
+    "leve": 0.2378,
+    "moderada_severa": 0.2481,
+    "sana": 0.1907
+   },
+   "concentracion": {
+    "leve": 2.9225,
+    "moderada_severa": 2.47,
+    "sana": 2.9375
+   }
+  }
+ },
+ "rama_b": {
+  "serie": {
+   "inicio": "1981-01-01",
+   "fin": "2026-10-31",
+   "dias": 16740,
+   "faltantes": {
+    "T2M": 0,
+    "RH2M": 0,
+    "PRECTOTCORR": 0
+   },
+   "sha256": "8a9ffa7bf35320dba5232faff24d7aec3fb854e4d70a9dad50de4f81ea5516d1"
+  },
+  "cortes": {
+   "entrenamiento": [
+    "1981-01-01",
+    "2012-02-27"
+   ],
+   "validacion": [
+    "2012-02-28",
+    "2018-12-31"
+   ],
+   "prueba": [
+    "2019-01-01",
+    "2026-10-31"
+   ]
+  },
+  "secuencias": {
+   "entrenamiento": 11366,
+   "validacion": 2498,
+   "prueba": 2860
+  },
+  "ventana": 14,
+  "metricas": [
+   {
+    "('tramo', '')": "prueba",
+    "('modelo', '')": "ARIMA(2,0,2)",
+    "('RMSE', 'mean')": 2.535,
+    "('RMSE', 'std')": null,
+    "('MAE', 'mean')": 1.94,
+    "('MAE', 'std')": null,
+    "('MAPE_%', 'mean')": 2.756,
+    "('MAPE_%', 'std')": null
+   },
+   {
+    "('tramo', '')": "prueba",
+    "('modelo', '')": "GRU",
+    "('RMSE', 'mean')": 2.32,
+    "('RMSE', 'std')": 0.007,
+    "('MAE', 'mean')": 1.786,
+    "('MAE', 'std')": 0.005,
+    "('MAPE_%', 'mean')": 2.539,
+    "('MAPE_%', 'std')": 0.008
+   },
+   {
+    "('tramo', '')": "prueba",
+    "('modelo', '')": "LSTM",
+    "('RMSE', 'mean')": 2.335,
+    "('RMSE', 'std')": 0.009,
+    "('MAE', 'mean')": 1.797,
+    "('MAE', 'std')": 0.008,
+    "('MAPE_%', 'mean')": 2.552,
+    "('MAPE_%', 'std')": 0.01
+   },
+   {
+    "('tramo', '')": "prueba",
+    "('modelo', '')": "Persistencia (mañana = hoy)",
+    "('RMSE', 'mean')": 2.684,
+    "('RMSE', 'std')": null,
+    "('MAE', 'mean')": 2.057,
+    "('MAE', 'std')": null,
+    "('MAPE_%', 'mean')": 2.92,
+    "('MAPE_%', 'std')": null
+   },
+   {
+    "('tramo', '')": "prueba",
+    "('modelo', '')": "RNN",
+    "('RMSE', 'mean')": 2.377,
+    "('RMSE', 'std')": 0.016,
+    "('MAE', 'mean')": 1.838,
+    "('MAE', 'std')": 0.014,
+    "('MAPE_%', 'mean')": 2.608,
+    "('MAPE_%', 'std')": 0.016
+   },
+   {
+    "('tramo', '')": "validacion",
+    "('modelo', '')": "ARIMA(2,0,2)",
+    "('RMSE', 'mean')": 2.415,
+    "('RMSE', 'std')": null,
+    "('MAE', 'mean')": 1.867,
+    "('MAE', 'std')": null,
+    "('MAPE_%', 'mean')": 2.723,
+    "('MAPE_%', 'std')": null
+   },
+   {
+    "('tramo', '')": "validacion",
+    "('modelo', '')": "GRU",
+    "('RMSE', 'mean')": 2.204,
+    "('RMSE', 'std')": 0.002,
+    "('MAE', 'mean')": 1.71,
+    "('MAE', 'std')": 0.004,
+    "('MAPE_%', 'mean')": 2.5,
+    "('MAPE_%', 'std')": 0.005
+   },
+   {
+    "('tramo', '')": "validacion",
+    "('modelo', '')": "LSTM",
+    "('RMSE', 'mean')": 2.215,
+    "('RMSE', 'std')": 0.01,
+    "('MAE', 'mean')": 1.722,
+    "('MAE', 'std')": 0.006,
+    "('MAPE_%', 'mean')": 2.514,
+    "('MAPE_%', 'std')": 0.01
+   },
+   {
+    "('tramo', '')": "validacion",
+    "('modelo', '')": "Persistencia (mañana = hoy)",
+    "('RMSE', 'mean')": 2.558,
+    "('RMSE', 'std')": null,
+    "('MAE', 'mean')": 1.993,
+    "('MAE', 'std')": null,
+    "('MAPE_%', 'mean')": 2.908,
+    "('MAPE_%', 'std')": null
+   },
+   {
+    "('tramo', '')": "validacion",
+    "('modelo', '')": "RNN",
+    "('RMSE', 'mean')": 2.25,
+    "('RMSE', 'std')": 0.009,
+    "('MAE', 'mean')": 1.749,
+    "('MAE', 'std')": 0.009,
+    "('MAPE_%', 'mean')": 2.551,
+    "('MAPE_%', 'std')": 0.009
+   }
+  ],
+  "arima": [
+   2,
+   2
+  ],
+  "ventana_larga": [
+   {
+    "modelo": "RNN W=60",
+    "RMSE": 2.3660833835601807,
+    "MAE": 1.8282850980758667,
+    "MAPE_%": 2.594750165939331
+   },
+   {
+    "modelo": "LSTM W=60",
+    "RMSE": 2.3087706565856934,
+    "MAE": 1.7745838165283203,
+    "MAPE_%": 2.5278022289276123
+   },
+   {
+    "modelo": "GRU W=60",
+    "RMSE": 2.3249590396881104,
+    "MAE": 1.784618854522705,
+    "MAPE_%": 2.5341761112213135
+   }
+  ],
+  "ventanas_alternativas": [
+   {
+    "modelo": "GRU W=7",
+    "RMSE": 2.33697772026062,
+    "MAE": 1.8041906356811523,
+    "MAPE_%": 2.55940580368042
+   },
+   {
+    "modelo": "GRU W=30",
+    "RMSE": 2.3200888633728027,
+    "MAE": 1.7807615995407104,
+    "MAPE_%": 2.526965618133545
+   },
+   {
+    "modelo": "GRU W=14",
+    "RMSE": 2.326340675354004,
+    "MAE": 1.7885421514511108,
+    "MAPE_%": 2.54044508934021
+   }
+  ],
+  "razon_gradiente_antiguo_reciente": {
+   "RNN": 2.741565863217943e-10,
+   "LSTM": 2.2121610527392477e-05,
+   "GRU": 0.0039037291426211596
+  },
+  "celda_elegida": "GRU",
+  "parametros": {
+   "RNN": 4609,
+   "LSTM": 18241,
+   "GRU": 13697
+  }
+ },
+ "rama_c": {
+  "alineacion": [
+   {
+    "dia": "2019-04-09",
+    "sana": 45,
+    "leve": 20,
+    "moderada_severa": 23,
+    "fotos": 88,
+    "prop_roya": 0.489,
+    "hr_pronosticada_dia_toma": 86.0,
+    "hr_real_dia_toma": 82.8
+   },
+   {
+    "dia": "2019-04-10",
+    "sana": 214,
+    "leve": 92,
+    "moderada_severa": 75,
+    "fotos": 381,
+    "prop_roya": 0.438,
+    "hr_pronosticada_dia_toma": 84.3,
+    "hr_real_dia_toma": 81.2
+   },
+   {
+    "dia": "2019-04-11",
+    "sana": 391,
+    "leve": 152,
+    "moderada_severa": 111,
+    "fotos": 654,
+    "prop_roya": 0.402,
+    "hr_pronosticada_dia_toma": 82.7,
+    "hr_real_dia_toma": 82.2
+   },
+   {
+    "dia": "2019-05-01",
+    "sana": 70,
+    "leve": 43,
+    "moderada_severa": 10,
+    "fotos": 123,
+    "prop_roya": 0.431,
+    "hr_pronosticada_dia_toma": 86.5,
+    "hr_real_dia_toma": 85.8
+   },
+   {
+    "dia": "2019-05-02",
+    "sana": 71,
+    "leve": 37,
+    "moderada_severa": 39,
+    "fotos": 147,
+    "prop_roya": 0.517,
+    "hr_pronosticada_dia_toma": 87.1,
+    "hr_real_dia_toma": 85.0
+   }
+  ],
+  "clase_vs_dia": {
+   "chi2": 25.56957994870173,
+   "p": 0.0012439839504779762,
+   "gl": 8
+  },
+  "ablacion": [
+   {
+    "modelo": "solo imagen",
+    "macro_f1_val": 0.806,
+    "auc_roya_val": 0.937,
+    "costo_val": 56,
+    "umbral": 0.5,
+    "macro_f1_prueba": 0.767,
+    "auc_roya_prueba": 0.994,
+    "recall_roya_prueba": 0.989,
+    "FN": 1,
+    "FP": 4,
+    "costo_prueba": 9
+   },
+   {
+    "modelo": "solo clima",
+    "macro_f1_val": 0.391,
+    "auc_roya_val": 0.535,
+    "costo_val": 113,
+    "umbral": 0.63,
+    "macro_f1_prueba": 0.341,
+    "auc_roya_prueba": 0.514,
+    "recall_roya_prueba": 1.0,
+    "FN": 0,
+    "FP": 97,
+    "costo_prueba": 97
+   },
+   {
+    "modelo": "fusión imagen + clima",
+    "macro_f1_val": 0.759,
+    "auc_roya_val": 0.936,
+    "costo_val": 50,
+    "umbral": 0.32,
+    "macro_f1_prueba": 0.754,
+    "auc_roya_prueba": 0.994,
+    "recall_roya_prueba": 0.989,
+    "FN": 1,
+    "FP": 7,
+    "costo_prueba": 12
+   },
+   {
+    "modelo": "solo día (one-hot)",
+    "macro_f1_val": 0.391,
+    "auc_roya_val": 0.535,
+    "costo_val": 113,
+    "umbral": 0.63,
+    "macro_f1_prueba": 0.341,
+    "auc_roya_prueba": 0.514,
+    "recall_roya_prueba": 1.0,
+    "FN": 0,
+    "FP": 97,
+    "costo_prueba": 97
+   },
+   {
+    "modelo": "control: imagen + día (one-hot)",
+    "macro_f1_val": 0.802,
+    "auc_roya_val": 0.938,
+    "costo_val": 51,
+    "umbral": 0.31,
+    "macro_f1_prueba": 0.786,
+    "auc_roya_prueba": 0.992,
+    "recall_roya_prueba": 0.989,
+    "FN": 1,
+    "FP": 7,
+    "costo_prueba": 12
+   }
+  ]
+ }
+}

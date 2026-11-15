@@ -1,0 +1,6 @@
+modelo,macro_f1_val,auc_roya_val,costo_val,umbral,macro_f1_prueba,auc_roya_prueba,recall_roya_prueba,FN,FP,costo_prueba
+solo imagen,0.806,0.937,56,0.5,0.767,0.994,0.989,1,4,9
+solo clima,0.391,0.535,113,0.63,0.341,0.514,1.0,0,97,97
+fusión imagen + clima,0.759,0.936,50,0.32,0.754,0.994,0.989,1,7,12
+solo día (one-hot),0.391,0.535,113,0.63,0.341,0.514,1.0,0,97,97
+control: imagen + día (one-hot),0.802,0.938,51,0.31,0.786,0.992,0.989,1,7,12
