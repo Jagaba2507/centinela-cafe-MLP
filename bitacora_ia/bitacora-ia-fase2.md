@@ -33,5 +33,5 @@ A los asistentes de IA no se les entregan registros con datos personales: solo e
 | Integrante | Firma | Fecha |
 | --- | --- | --- |
 | Jaime Andres Garcia Barros | | |
-| Adrian Felipe Grateron Ramirez | | |
-| Jhonatan Smith Doncel Murillo | | |
+| Adrian Felipe Grateron Ramirez |Adrian Felipe Grateron |2026/11/26|
+| Jhonatan Smith Doncel Murillo |Jhonatan Smith Doncel|2026/11/26|
