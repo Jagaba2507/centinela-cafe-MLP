@@ -2,7 +2,7 @@
 
 **En una frase:** la Fase 2 cambia los 19 números de color por una red que mira la foto completa (CNN), suma el clima de NASA POWER leído como secuencia (LSTM/GRU) y combina ambas, midiendo con honestidad cuánto aporta cada una.
 
-Este documento es el plan de trabajo. Todavía no hay código de la Fase 2. Primero va la idea; el código viene cuando el equipo apruebe las decisiones marcadas como **[decidir]**.
+Este documento es el plan de trabajo. El cuaderno `02_centinela_fase2_multimodal.ipynb` ya lo implementa y se ejecutó el 2026-11-14; el estado y las cifras principales están en la sección 8.
 
 ## 1. Decisiones ya tomadas por el equipo
 
@@ -123,4 +123,24 @@ Las 1.393 fotos caen en solo 5 días, y el 76 % se tomó el 10 y el 11 de abril 
 - ¿La Propuesta de Datos está aprobada o pendiente? Hoy el repositorio dice las dos cosas.
 - ¿Les sirven las tres clases (sana / leve / moderada a severa)?
 - ~~¿Fusión con la Opción 1, la Opción 2 o ambas?~~ Resuelta: Opción 1.
-- ¿Clima desde 2016 (mínimo) o con más años?
+- ¿Clima desde 2016 (mínimo) o con más años? Se ejecutó desde 1981 (parámetro `ANIO_INICIO`); falta que el equipo lo confirme.
+
+## 8. Estado y resultados (ejecución del 2026-11-14)
+
+Las cifras salen de `resultados/fase2/resultados_fase2.json`. El cuaderno corrió en CPU con la semilla 42.
+
+| Rama | Resultado principal |
+| --- | --- |
+| A · CNN | EfficientNet-B0 con ajuste fino, elegida por costo en validación (48). En prueba: costo 22 (1 escapada, 17 falsas alarmas), frente a 61 del MLP y 35 de la regla de color. Nivel 1: 42 de 43 hojas detectadas. |
+| B · Clima | GRU elegida (RMSE de validación 2,204 frente a 2,215 de la LSTM). En prueba supera a ARIMA(2,0,2) y a la persistencia. La RNN simple muestra el desvanecimiento del gradiente. |
+| C · Fusión | Resultado negativo: la fusión no supera a la imagen sola, y el clima rinde igual que el día de toma en *one-hot*. Con cinco días de fotos, el clima funciona como etiqueta del día. |
+
+Entregables generados:
+
+- `informe/Informe_Fase2.pdf` (`python informe/generar_informe_fase2.py`).
+- `informe/Visualizaciones_Cliente_Fase2.pdf` (`python informe/generar_visual_cliente_fase2.py`, que debe correr primero porque crea dos figuras).
+- Pesos en `checkpoints/fase2/`: `cnn_final.pth`, `rnn_final.pth` y `fusion_final.pth`.
+- Bitácora en `bitacora_ia/bitacora-ia-fase2.md`, con la auditoría de la entrada 9.
+
+La primera versión del cuaderno, descartada, se conserva en `fase2/v1_descartado/` como evidencia de la auditoría.
+

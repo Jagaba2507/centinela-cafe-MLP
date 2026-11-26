@@ -10,3 +10,20 @@ checkpoints/*.pt
 
 # Obsidian: estado personal de pestañas
 .obsidian/workspace*.json
+
+# Fase 2: pesos grandes del ajuste fino (van en el .zip de entrega, no en el repositorio)
+checkpoints/fase2/cnn_*_ft.pth
+
+# Fase 2: restos locales de la versión descartada (la evidencia va en fase2/v1_descartado/)
+checkpoints/fase2/cnn_*_fe_cabeza.pth
+checkpoints/fase2/fusion_etiqueta_real.pth
+checkpoints/fase2/fusion_operativa.pth
+resultados/fase2/c_ablacion_operativa.csv
+resultados/fase2/c_ablacion_etiqueta_real.csv
+resultados/fase2/particion_fase2.csv
+resultados/fase2/figuras/c_semaforo_cliente.png
+resultados/fase2/figuras/a_eda_clases_celular_brillo.png
+resultados/fase2/figuras/a_muestras_clase_celular.png
+
+# Material de estudio para la sustentación: solo local
+sustentacion_fase2/

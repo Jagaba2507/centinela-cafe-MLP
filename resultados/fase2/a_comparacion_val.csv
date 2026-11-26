@@ -1,0 +1,5 @@
+arquitectura,estrategia,parametros_entrenables,macro_f1_val,recall_leve_val,auc_roya_val,umbral_val,costo_val,segundos
+resnet50,FE,6147,0.787,0.723,0.922,0.39,74,133.248
+efficientnet_b0,FE,3843,0.737,0.745,0.912,0.27,78,73.752
+resnet50,FT,14970883,0.789,0.681,0.941,0.23,52,1592.409
+efficientnet_b0,FT,3159583,0.831,0.745,0.947,0.17,48,1226.515

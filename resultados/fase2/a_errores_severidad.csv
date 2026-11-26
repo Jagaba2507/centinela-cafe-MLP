@@ -1,0 +1,6 @@
+,fotos,alertas,tasa,tasa_mlp_fase1
+sana (tasa de FP),97,17,0.175,0.32
+roya nivel 1 (recall),43,42,0.977,0.884
+roya nivel 2 (recall),24,24,1.0,0.958
+roya nivel 3 (recall),18,18,1.0,1.0
+roya nivel 4 (recall),4,4,1.0,1.0

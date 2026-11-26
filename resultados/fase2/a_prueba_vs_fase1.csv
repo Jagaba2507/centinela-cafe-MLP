@@ -1,0 +1,5 @@
+modelo,exactitud,auc,recall_roya,precision_roya,VP,FN,FP,VN,costo
+CNN efficientnet_b0 · FT (u=0.17),0.903,0.995,0.989,0.838,88,1,17,80,22
+MLP C_16x8 (u=0.22),0.801,0.937,0.933,0.728,83,6,31,66,61
+Escalar crudo pct_amarillo_naranja (u=0.0001),0.855,0.958,0.978,0.777,87,2,25,72,35
+Clase mayoritaria (sana),0.522,0.5,0.0,0.0,0,89,0,97,445

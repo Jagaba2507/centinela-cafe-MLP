@@ -4,8 +4,10 @@ requests
 Pillow
 tabulate
 torch
+torchvision
 scikit-learn
 matplotlib
 openpyxl
 scipy
+statsmodels
 reportlab
