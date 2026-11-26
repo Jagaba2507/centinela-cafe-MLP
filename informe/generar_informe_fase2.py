@@ -228,7 +228,7 @@ E += [P("4. Rama B: clima con redes recurrentes", h1),
         f"{B['cortes']['entrenamiento'][1][:4]}, validación hasta {B['cortes']['validacion'][1][:4]} y prueba desde 2019. "
         f"La prueba incluye los días de las fotos, que la red nunca vio."),
       P(f"Entrenamos una RNN simple como contraste, una LSTM (Hochreiter y Schmidhuber, 1997) y una GRU (Cho et al., "
-        f"2014). Cada una tiene 64 unidades y corrió con tres semillas. ARIMA se eligió por AIC en entrenamiento: {arima}."),
+        f"2014). Cada una tiene 64 unidades y corrió con tres semillas. ARIMA (Box et al., 2016) se eligió por AIC en entrenamiento: {arima}."),
       tabla(filas_b, [6.2, 2.4, 2.4, 2.0], resaltar=1),
       P("Tabla 3. Pronóstico de la humedad de mañana en prueba; media de tres semillas para las redes. pp: puntos "
         "porcentuales de humedad.", pie),
@@ -314,6 +314,8 @@ E += [P("7. Limitaciones, ética y uso de IA", h1),
 for r in [
     "Baltrušaitis, T., Ahuja, C., &amp; Morency, L.-P. (2019). Multimodal machine learning: A survey and taxonomy. "
     "<i>IEEE Transactions on Pattern Analysis and Machine Intelligence, 41</i>(2), 423–443. https://doi.org/10.1109/TPAMI.2018.2798607",
+    "Box, G. E. P., Jenkins, G. M., Reinsel, G. C., &amp; Ljung, G. M. (2016). <i>Time series analysis: Forecasting and "
+    "control</i> (5.ª ed.). John Wiley &amp; Sons.",
     "Cho, K., van Merriënboer, B., Gulcehre, C., Bahdanau, D., Bougares, F., Schwenk, H., &amp; Bengio, Y. (2014). Learning "
     "phrase representations using RNN encoder–decoder for statistical machine translation. En <i>Proceedings of the 2014 "
     "Conference on Empirical Methods in Natural Language Processing</i> (pp. 1724–1734). https://doi.org/10.3115/v1/D14-1179",
