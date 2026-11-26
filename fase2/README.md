@@ -14,18 +14,18 @@ Este documento es el plan de trabajo. El cuaderno `02_centinela_fase2_multimodal
 | Modalidad nueva | Clima diario de NASA POWER en el sitio CIIDEA–ESPAM MFL (lat −0,8342, lon −80,1772). |
 | Datos de imagen | RoCoLe v2 desde el DOI. Se conservan la partición (`resultados/particion.csv`), la semilla 42 y el costo 5·FN + FP de la Fase 1, para que la comparación sea justa. |
 
-> **Riesgo que conviene cerrar con el docente.** La ficha de la Fase 2 dice «Modalidad: individual» y pide un zip `Apellido_Nombre_Centinela_Fase2.zip`. Si el docente confirmó que se mantienen los equipos, conviene guardar esa confirmación por escrito (correo o foro) y citarla en el README.
+> **Modalidad.** El equipo confirmó el 2026-11-14 que la Fase 2 se hace entre los tres integrantes (decisión D12 del vault). Como la ficha dice «Modalidad: individual» y pide un zip `Apellido_Nombre_Centinela_Fase2.zip`, conviene conservar la confirmación del docente por escrito.
 
 ## 2. Qué exige la ficha y cómo lo cumplimos
 
-| Requisito | Situación hoy | Plan |
+| Requisito | Situación al 2026-11-26 | Dónde |
 | --- | --- | --- |
-| Imagen: ≥ 500 imágenes en **≥ 3 categorías** | 1.393 fotos, pero el objetivo es binario (sana / roya) | Tres clases sin ácaro (sección 3) |
-| Serie: ≥ 1.000 observaciones secuenciales | El CSV diario cubre del 2019-03-10 al 2019-05-02 (54 días) | Ampliar a unos 3,3 años (sección 4) |
-| Rama A: 2 arquitecturas, extracción de rasgos frente a ajuste fino, Grad-CAM | — | Sección 3 |
-| Rama B: LSTM + GRU + RNN simple de contraste, evidencia del desvanecimiento | — | Sección 4 |
-| Rama C: fusión + ablación + alineación declarada | — | Sección 5 |
-| Informe PDF ≤ 8 páginas, visualizaciones para el cliente, pesos `.pth`, bitácora | Bitácora de la Fase 2 iniciada | Al final |
+| Imagen: ≥ 500 imágenes en **≥ 3 categorías** | Cumplido: 1.393 fotos en tres clases sin ácaro (791 / 344 / 258) | Sección 3; cuaderno 02, §1–2 |
+| Serie: ≥ 1.000 observaciones secuenciales | Cumplido: 16.740 días (1981–2026) | Sección 4; cuaderno 02, §3 |
+| Rama A: 2 arquitecturas, extracción de rasgos frente a ajuste fino, Grad-CAM | Cumplido: ResNet50 y EfficientNet-B0, FE y FT, Grad-CAM medido | Cuaderno 02, §2 |
+| Rama B: LSTM + GRU + RNN simple de contraste, evidencia del desvanecimiento | Cumplido, más persistencia y ARIMA | Cuaderno 02, §3 |
+| Rama C: fusión + ablación + alineación declarada | Cumplido: ablación de cinco modelos con control del día | Cuaderno 02, §4 |
+| Informe PDF ≤ 8 páginas, visualizaciones para el cliente, pesos `.pth`, bitácora | Cumplido: informe de 5 páginas, PDF para el cliente, pesos y bitácora (faltan las firmas) | `informe/`, `checkpoints/fase2/`, `bitacora_ia/` |
 
 ## 3. Rama A · Imagen (CNN)
 
@@ -63,7 +63,7 @@ La ficha también admite VGG16, pero es mucho más pesada (unos 138 M de paráme
 - **Aumento de datos sin tocar el tono.** Volteos, rotaciones y un poco de brillo y contraste, pero no cambios de tono ni de saturación: el color amarillo-naranja de la pústula es justo la señal. Cambiarlo borraría lo que se quiere aprender.
 - **Resolución.** Las pústulas del nivel 1 son pequeñas. Se empieza con 224 px y, si Grad-CAM o el *recall* del nivel 1 lo piden, se prueba con 384 px.
 - **Desbalance.** Se usan pesos por clase en la pérdida y se reporta el *recall* de cada clase.
-- **Cómputo.** GPU T4 de Colab, con puntos de control en Drive (lo exige la ficha).
+- **Cómputo.** Se planeó la GPU T4 de Colab; la ejecución del 2026-11-14 corrió completa en CPU, con puntos de control en `checkpoints/fase2/`.
 - **Línea base a superar:** la regla de color (costo 35 en prueba) y el MLP (costo 61).
 
 ## 4. Rama B · Clima (LSTM / GRU)
@@ -74,7 +74,7 @@ La ficha también admite VGG16, pero es mucho más pesada (unos 138 M de paráme
 
 - **Propuesta mínima:** del 2016-01-01 al 2019-05-02, que son 1.218 días. Con ventanas de 14 días quedan 1.204 secuencias.
 - Se descarga con la misma consulta de la API de NASA POWER que ya usan `descargar_datos.py` y el cuaderno 00; solo cambian las fechas de inicio y fin.
-- **[decidir]** Más años (por ejemplo, desde 2010, unos 3.400 días) cuestan lo mismo de descargar y le dan a la LSTM más ejemplos de entrenamiento. Es opcional, no obligatorio.
+- **Decidido (D17):** se usó la serie de 1981 a 2026 (16.740 días, parámetro `ANIO_INICIO` del cuaderno 02). Más años cuestan lo mismo de descargar y dan más ventanas de entrenamiento.
 
 ### 4.2 Qué aprende la rama B
 
@@ -108,22 +108,20 @@ Las 1.393 fotos caen en solo 5 días, y el 76 % se tomó el 10 y el 11 de abril 
 
 **Mensaje para el cliente (borrador):** la foto dice *qué hoja* revisar; el clima dice *cuándo* el riesgo sube en la finca. Con datos de un solo sitio y cinco días no se puede probar que el clima mejore el diagnóstico de una hoja, pero sí sirve como aviso de campaña. Mostrarlo exige fotos de más fechas y de más fincas, que es lo que se recomienda recolectar.
 
-## 6. Orden de trabajo sugerido
+## 6. Orden de trabajo (estado al 2026-11-26)
 
-1. Confirmar las decisiones **[decidir]** y la modalidad del equipo con el docente.
-2. Ejecutar de nuevo el cuaderno 01 con los ajustes (`ajustes_fase1.md`), incluida la nueva Figura 1, y después `python scripts/generar_vault.py`; luego subir esta versión a GitHub.
-3. Descargar la serie diaria ampliada de NASA POWER y registrar su huella SHA-256 (anexo B de la Propuesta).
-4. Rama A en Colab con GPU (es la más pesada) y rama B en CPU; pueden ir en paralelo entre integrantes.
-5. Rama C con los embeddings de A y B guardados.
-6. Informe de 8 páginas, figuras para el cliente, pesos `.pth` y bitácora firmada.
+1. ~~Confirmar las decisiones y la modalidad del equipo~~ Hecho: D12, D13, D15 y D17 del registro de decisiones.
+2. ~~Ejecutar de nuevo el cuaderno 01 con los ajustes y subirlo~~ Hecho (PR #8).
+3. ~~Descargar la serie ampliada de NASA POWER~~ Hecho: 1981–2026, SHA-256 en `resultados/fase2/resultados_fase2.json`.
+4. ~~Ramas A y B~~ Hecho en el cuaderno 02 (en CPU).
+5. ~~Rama C~~ Hecho: resultado negativo declarado.
+6. Informe, figuras para el cliente y pesos: hechos. **Falta:** revisar la redacción (bitácora, entrada 11) y firmar la bitácora.
 
 ## 7. Preguntas abiertas para el equipo
 
-- ¿El docente confirmó por escrito que la Fase 2 se entrega en equipo?
 - ¿La Propuesta de Datos está aprobada o pendiente? Hoy el repositorio dice las dos cosas.
-- ¿Les sirven las tres clases (sana / leve / moderada a severa)?
-- ~~¿Fusión con la Opción 1, la Opción 2 o ambas?~~ Resuelta: Opción 1.
-- ¿Clima desde 2016 (mínimo) o con más años? Se ejecutó desde 1981 (parámetro `ANIO_INICIO`); falta que el equipo lo confirme.
+- El repositorio es privado, pero el anexo C de la Propuesta dice que es público: compartirlo con el docente o corregir esa línea.
+- Resueltas: equipo de tres (D12), tres clases (D15), fusión con la Opción 1 (D13) y clima desde 1981 (D17).
 
 ## 8. Estado y resultados (ejecución del 2026-11-14)
 

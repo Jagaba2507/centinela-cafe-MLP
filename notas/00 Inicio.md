@@ -14,6 +14,7 @@
 ## Código (generado desde los archivos reales)
 - [[Cuaderno 00 · Prueba de acoplamiento]]
 - [[Cuaderno 01 · Fase 1 MLP]]
+- [[Cuaderno 02 · Fase 2 multimodal]]
 - [[Scripts y módulos]]
 
 ## Resultados de la Fase 1
@@ -22,8 +23,9 @@
 - [[Ajustes a la Fase 1]]
 
 ## Fase 2
-- [[Plan de la Fase 2]]
+- [[Plan de la Fase 2]] · [[Resultados de la Fase 2]]
 - [[Rama A · CNN]] · [[Rama B · LSTM y GRU]] · [[Rama C · Fusión]]
+- Entregables: `informe/Informe_Fase2.pdf`, `informe/Visualizaciones_Cliente_Fase2.pdf`, pesos en `checkpoints/fase2/`
 - [[Preguntas abiertas]]
 
 ## Uso de IA

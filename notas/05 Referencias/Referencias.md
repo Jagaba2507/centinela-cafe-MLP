@@ -9,6 +9,7 @@ Una nota de literatura por fuente. El nombre de cada nota es la clave de cita de
 | Clave | Año | Título | Fase |
 | --- | --- | --- | --- |
 | [[@baltrusaitis2019multimodal]] | 2019 | Multimodal Machine Learning: A Survey and Taxonomy | fase2,fusion,ramaC |
+| [[@box2016time]] | 2016 | Time Series Analysis: Forecasting and Control | fase2,Feedback control systems,Mathematical models,metodo,Prediction theory,ramaB,Time-series analysis,Transfer functions |
 | [[@cho2014learning]] | 2014 | Learning Phrase Representations Using RNN Encoder–Decoder for Statistical Machine Translation | fase2,ramaB,rnn |
 | [[@cohen1988statistical]] | 1988 | Statistical Power Analysis for the Behavioral Sciences | fase1,metodo |
 | [[@congreso2012ley1581]] | 2012 | Ley Estatutaria 1581 de 2012, por la cual se dictan disposiciones generales para la protección de datos personales | etica,fase1,fase2,normativa |

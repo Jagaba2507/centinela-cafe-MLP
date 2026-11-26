@@ -22,7 +22,7 @@ Regenera la Figura 1 sin ejecutar todo el cuaderno.
 
 Genera las notas automáticas del vault de Obsidian a partir de los archivos reales del proyecto.
 
-- Funciones: `salidas`, `escribir`, `limpiar`, `mapa_cuaderno`, `mapa_scripts`, `n`, `notas_resultados`, `delatex`, `leer_bib`, `notas_referencias`
+- Funciones: `salidas`, `escribir`, `limpiar`, `mapa_cuaderno`, `mapa_scripts`, `n`, `notas_resultados`, `leer_csv`, `tabla_md`, `notas_resultados_fase2`, `delatex`, `leer_bib`, `notas_referencias`
 
 ## `scripts/verificar_ajustes_fase1.py`
 
@@ -41,3 +41,15 @@ Figuras compartidas entre el cuaderno de la Fase 1 y los scripts del informe.
 Genera informe/Informe_Fase1.pdf a partir de resultados/resultados.json y resultados/figuras/.
 
 - Funciones: `n`, `pct`, `miles`, `P`, `figura`, `tabla`, `numerar`
+
+## `informe/generar_informe_fase2.py`
+
+Genera informe/Informe_Fase2.pdf a partir de resultados/fase2/ y del cuaderno 02 ejecutado.
+
+- Funciones: `buscar`, `n`, `pct`, `miles`, `sci`, `met_b`, `P`, `figura`, `tabla`, `numerar`
+
+## `informe/generar_visual_cliente_fase2.py`
+
+Genera las visualizaciones comentadas para el cliente: informe/Visualizaciones_Cliente_Fase2.pdf.
+
+- Funciones: `n`, `P`, `figura`, `pie`

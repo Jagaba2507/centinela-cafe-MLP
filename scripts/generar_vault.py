@@ -26,9 +26,10 @@ AVISO = ("> [!info] Generada automáticamente por `scripts/generar_vault.py` a p
 CUADERNOS = {
     "00_prueba_acoplamiento.ipynb": "Cuaderno 00 · Prueba de acoplamiento",
     "01_centinela_fase1_mlp.ipynb": "Cuaderno 01 · Fase 1 MLP",
+    "02_centinela_fase2_multimodal.ipynb": "Cuaderno 02 · Fase 2 multimodal",
 }
 ESCRITORES = re.compile(r"to_csv\(|savefig\(|torch\.save\(|guardar_fig\(|figura_eda\(|graficar_curvas\(|json\.dump\(")
-ARCHIVO = re.compile(r'["\']([\w\-./{}]+\.(?:csv|png|json|pt|pdf))["\']')
+ARCHIVO = re.compile(r'["\']([\w\-./{}]+\.(?:csv|png|json|pth|pt|pdf))["\']')
 ESCRITURA_OPEN = re.compile(r'open\([^\n]*?["\']([\w\-./{}]+\.(?:csv|json|txt))["\'][^\n]*?["\']w["\']')
 
 
@@ -38,7 +39,10 @@ def salidas(src):
     for m in ESCRITORES.finditer(src):
         if m.group(0) == "json.dump(":
             continue                                     # el archivo lo nombra el open(..., "w") de abajo
-        a = ARCHIVO.search(src, m.end(), m.end() + 400)
+        prof, fin = 1, m.end()                              # el nombre se busca solo dentro de los paréntesis de la llamada
+        while fin < len(src) and prof:
+            prof += {"(": 1, ")": -1}.get(src[fin], 0); fin += 1
+        a = ARCHIVO.search(src, m.end(), fin)
         if a:
             encontrados.append(a.group(1))
     encontrados += ESCRITURA_OPEN.findall(src)
@@ -175,6 +179,72 @@ def notas_resultados():
     escribir(os.path.join(NOTAS, "03 Resultados", "Decisiones del EDA.md"), "\n".join(d) + "\n")
 
 
+def leer_csv(ruta):
+    with open(os.path.join(RAIZ, ruta), encoding="utf-8") as fh:
+        return list(csv.reader(fh))
+
+
+def tabla_md(filas, encabezado=None):
+    """Tabla Markdown a partir de filas de texto; los decimales se escriben con coma."""
+    enc = encabezado or filas[0]
+    cuerpo = filas if encabezado else filas[1:]
+    fmt = lambda v: v.replace(".", ",") if re.fullmatch(r"-?\d+\.\d+", v) else v
+    return "\n".join(["| " + " | ".join(enc) + " |", "|" + " --- |" * len(enc)] +
+                     ["| " + " | ".join(fmt(v) for v in f) + " |" for f in cuerpo])
+
+
+def notas_resultados_fase2():
+    ruta_json = os.path.join(RAIZ, "resultados", "fase2", "resultados_fase2.json")
+    if not os.path.exists(ruta_json):
+        return False
+    R = json.load(open(ruta_json, encoding="utf-8"))
+    A, B, C = R["rama_a"], R["rama_b"], R["rama_c"]
+    t = ["# Resultados de la Fase 2\n", AVISO.format(fuente="resultados/fase2/resultados_fase2.json y sus CSV"),
+         f"Ejecución del cuaderno 02: {R['fecha_ejecucion']} · semilla {R['semilla']} · dispositivo {R['dispositivo']} · "
+         f"clases {', '.join(R['clases'])} · recorte {R['tam_recorte']} px · volver a [[00 Inicio]] · "
+         f"discusión en [[Rama A · CNN]], [[Rama B · LSTM y GRU]] y [[Rama C · Fusión]]\n",
+         "## Rama A · CNN\n", "### Arquitecturas\n",
+         tabla_md([[a["arquitectura"], n(a["parametros_M"], 2), str(a["capas_conv_lineales"]), str(a["dim_embedding"]),
+                    n(a["ms_por_foto_224px"], 1), n(a["imagenet_top1"], 2)] for a in A["arquitecturas"]],
+                  ["Arquitectura", "Parámetros (M)", "Capas conv./lineales", "Embedding", "ms por foto (CPU)",
+                   "Top-1 ImageNet (%)"]),
+         "\n### Extracción de rasgos (FE) frente a ajuste fino (FT), en validación\n",
+         tabla_md(leer_csv("resultados/fase2/a_comparacion_val.csv")),
+         f"\n**Modelo elegido:** {A['modelo_elegido']}, umbral {n(A['umbral'], 2)} (menor costo 5·FN + FP en validación).\n",
+         "### Prueba frente a la Fase 1 (alerta binaria)\n", tabla_md(leer_csv("resultados/fase2/a_prueba_vs_fase1.csv")),
+         "\n### Alerta por nivel de severidad (prueba)\n", tabla_md(leer_csv("resultados/fase2/a_errores_severidad.csv")),
+         "\n### Tres clases en prueba\n",
+         tabla_md([[p["clase"], n(p["precision"]), n(p["recall"]), n(p["f1"]), str(p["fotos"])] for p in A["prueba_por_clase"]],
+                  ["Clase", "Precisión", "Recall", "F1", "Fotos"]),
+         "\n### Grad-CAM (prueba): ¿la red mira la hoja?\n",
+         tabla_md([[c, n(A["gradcam_por_clase"]["energia_en_hoja"][c]), n(A["gradcam_por_clase"]["area_hoja"][c]),
+                    n(A["gradcam_por_clase"]["concentracion"][c], 2)] for c in R["clases"]],
+                  ["Clase", "Fracción de la atención dentro de la hoja", "Fracción del lienzo que es hoja",
+                   "Concentración (veces)"]),
+         "\n![[resultados/fase2/figuras/a_gradcam_galeria.png]]\n",
+         "## Rama B · Clima\n",
+         f"- Serie NASA POWER: {B['serie']['inicio']} a {B['serie']['fin']} ({B['serie']['dias']} días, sin faltantes; "
+         f"SHA-256 `{B['serie']['sha256'][:12]}…`).",
+         "- Cortes en orden temporal: " + "; ".join(f"{k} {v[0]} a {v[1]}" for k, v in B["cortes"].items()) + ".",
+         f"- Ventana de referencia: {B['ventana']} días · ARIMA({B['arima'][0]},0,{B['arima'][1]}) elegido por AIC · "
+         f"celda elegida: **{B['celda_elegida']}** · parámetros: "
+         + ", ".join(f"{k} {v:,}".replace(",", ".") for k, v in B["parametros"].items()) + ".\n",
+         "### Pronóstico de la humedad de mañana (RMSE / MAE en puntos de humedad, MAPE en %)\n",
+         tabla_md([f for f in leer_csv("resultados/fase2/b_metricas.csv")[3:]],
+                  ["Tramo", "Modelo", "RMSE", "DE RMSE", "MAE", "DE MAE", "MAPE %", "DE MAPE"]),
+         "\n### Desvanecimiento del gradiente (ventana de 60 días)\n",
+         tabla_md([[k, f"{v:.1e}".replace(".", ",")] for k, v in B["razon_gradiente_antiguo_reciente"].items()],
+                  ["Celda", "Gradiente que llega al día más antiguo / al más reciente"]),
+         "\n## Rama C · Fusión\n",
+         f"- Clase frente a día de toma: χ² = {n(C['clase_vs_dia']['chi2'], 2)}, gl = {C['clase_vs_dia']['gl']}, "
+         f"p = {n(C['clase_vs_dia']['p'], 4)}. La severidad depende del día, así que el clima puede actuar como etiqueta del día.\n",
+         "### Alineación por día de toma\n", tabla_md(leer_csv("resultados/fase2/c_alineacion_por_dia.csv")),
+         "\n### Ablación\n", tabla_md(leer_csv("resultados/fase2/c_ablacion.csv")),
+         "\n![[resultados/fase2/figuras/c_ablacion.png]]"]
+    escribir(os.path.join(NOTAS, "03 Resultados", "Resultados de la Fase 2.md"), "\n".join(t) + "\n")
+    return True
+
+
 # ------------------------------------------------------------------ 05 Referencias
 ACENTOS = {"'": "\u0301", "`": "\u0300", "^": "\u0302", '"': "\u0308", "~": "\u0303", "v": "\u030c", "c": "\u0327"}
 
@@ -230,5 +300,6 @@ if __name__ == "__main__":
         print(f"{titulo}: {len(secs)} secciones")
     mapa_scripts()
     notas_resultados()
+    print("Resultados de la Fase 2:", "sí" if notas_resultados_fase2() else "no hay resultados_fase2.json")
     print("Referencias:", notas_referencias())
     print("Vault actualizado en", NOTAS)
