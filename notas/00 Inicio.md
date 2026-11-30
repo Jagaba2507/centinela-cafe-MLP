@@ -29,7 +29,7 @@
 - [[Preguntas abiertas]]
 
 ## Fase 3
-- [[Plan de la Fase 3]] · datos para Colab: `python scripts/preparar_datos_fase3.py`
+- [[Plan de la Fase 3]] · [[Resultados de la Fase 3]] · datos para Colab: `python scripts/preparar_datos_fase3.py`
 
 ## Uso de IA
 - [[Bitácoras de IA]]

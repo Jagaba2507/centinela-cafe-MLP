@@ -13,7 +13,7 @@ from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
-from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import CondPageBreak, Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(RAIZ, "resultados", "fase3")
@@ -105,6 +105,18 @@ E += [P("2. Pipeline de datos", h1),
 if sol:
     E.append(P(f"Con entrenamiento real, una época de ResNet-18 tardó {n(sol.get('base'), 1)} s con el DataLoader base y "
                f"{n(sol.get('optimizado'), 1)} s con el optimizado: el prefetch solapa la carga con el cómputo."))
+if all(v in pipe for v in ("base", "paralelo", "cache", "optimizado")):
+    frases = []
+    if pipe["paralelo"]["tf.data"] > pipe["base"]["tf.data"]:
+        frases.append(f"Con los {R['entorno'].get('cpu', 2)} núcleos de CPU de Colab, paralelizar la decodificación no ayudó a "
+                      f"tf.data ({n(pipe['paralelo']['tf.data'], 2)} frente a {n(pipe['base']['tf.data'], 2)} s)")
+    frases.append(f"lo que más ahorra es la cache: el DataLoader pasa de {n(pipe['base']['DataLoader'], 2)} a "
+                  f"{n(pipe['cache']['DataLoader'], 2)} s")
+    if pipe["optimizado"]["DataLoader"] > pipe["cache"]["DataLoader"]:
+        frases.append("la variante optimizada es algo más lenta que solo cache porque además baraja cada época, algo que el "
+                      "entrenamiento necesita")
+    texto = "; ".join(frases) + "."
+    E.append(P(texto[0].upper() + texto[1:]))
 
 # ---------- 3 ----------
 filas = [["Variante", "Exactitud val", "Costo val", "F1 macro val"]]
@@ -116,6 +128,15 @@ E += [P("3. Aumento de datos", h1),
         "lesiones locales mejor que Mixup (Zhang et al., 2018)."),
       tabla(filas, [4.2, 2.6, 2.2, 2.6]),
       P("Tabla 2. Validación tras diez épocas con la misma semilla.", pie)]
+au = {a["variante"]: a for a in R["aumento"]}
+if len(au) == 3:
+    s_, c_, m_ = au["sin aumento"], au["con aumento"], au["aumento + CutMix"]
+    E.append(P(f"El aumento bajó el costo de validación de {s_['costo_va']} a {c_['costo_va']}"
+               + (f", y CutMix a {m_['costo_va']}" if m_["costo_va"] < c_["costo_va"] else "")
+               + (f", aunque con un F1 macro algo menor ({n(m_['f1_macro_va'], 3)} frente a {n(c_['f1_macro_va'], 3)}): "
+                  "se prefiere el costo porque es el criterio del proyecto (una roya escapada pesa 5 veces una falsa alarma). "
+                  if m_["f1_macro_va"] < c_["f1_macro_va"] else ". ")
+               + "El entrenamiento final usa aumento con CutMix."))
 
 # ---------- 4 ----------
 amp = {a["modo"]: a for a in R["amp"]}
@@ -147,6 +168,15 @@ for s in sel:
                   n(s["f1_macro"], 3), n(s["latencia_cpu_ms"], 1)])
 E += [tabla(filas, [4.0, 2.0, 1.5, 1.6, 1.7, 1.6, 2.2], resaltar=1),
       P("Tabla 4. ResNet-18 (Fase 3) frente a EfficientNet-B0 (Fase 2) en validación, cada una con su umbral por costo.", pie)]
+if len(sel) == 2:
+    r18, eff = sel[0], sel[1]
+    mejor = r18 if r18["costo"] <= eff["costo"] else eff
+    E.append(P(f"Decisión (D23): a la tablet va la {mejor['modelo'].split(' (')[0]}, por su menor costo en validación "
+               f"({r18['costo']} frente a {eff['costo']}), elegida sin mirar la prueba. A cambio es "
+               f"{n(r18['latencia_cpu_ms'] / eff['latencia_cpu_ms'], 1)} veces más lenta en CPU "
+               f"({n(r18['latencia_cpu_ms'], 0)} frente a {n(eff['latencia_cpu_ms'], 0)} ms por imagen); para revisar una hoja "
+               "a la vez en el cafetal esa espera no cambia el uso." if mejor is r18 else
+               f"Decisión (D23): la EfficientNet-B0 tuvo menor costo en validación; la ResNet-18 se exporta porque la ficha la pide."))
 
 # ---------- 5 ----------
 b = {r["modelo"]: r for r in R["borde"]}
@@ -158,17 +188,27 @@ filas = [["Métrica", "Antes: LiteRT FP32", "Después: LiteRT INT8"],
          ["Costo 5·FN + FP en prueba", a_["costo_prueba"], d_["costo_prueba"]],
          ["Recall de roya leve en prueba", n(a_["recall_leve_prueba"], 3), n(d_["recall_leve_prueba"], 3)]]
 E += [P("5. Optimización para el borde", h1),
-      P("En pocas palabras: con pesos de 8 bits el modelo cabe y corre mejor en la tablet; se mide cuánto se pierde.", lead),
+      P("En pocas palabras: con pesos de 8 bits el modelo ocupa la cuarta parte; se mide cuánto se pierde.", lead),
       P("La ResNet-18 se reescribió en Keras con los mismos pesos (máxima diferencia de salida "
         f"{R['keras_vs_torch_max_dif']:.1e}) y se convirtió a LiteRT con cuantización entera tras el entrenamiento, calibrada "
         "con 200 fotos de entrenamiento (Jacob et al., 2018). Cada versión usa su umbral elegido en validación."),
       tabla(filas, [6.0, 3.6, 3.6]),
       P("Tabla 5. Efecto de la cuantización INT8. La prueba (186 hojas) se evaluó una sola vez.", pie),
-      P(f"Compromiso: el tamaño se divide por {n(a_['tamano_mb'] / d_['tamano_mb'], 1)} y la latencia por "
-        f"{n(a_['latencia_ms'] / d_['latencia_ms'], 2)}, con un cambio de F1 macro de {n(a_['f1_macro_prueba'], 3)} a "
-        f"{n(d_['f1_macro_prueba'], 3)} y de costo de {a_['costo_prueba']} a {d_['costo_prueba']}. Para una tablet sin "
-        "conexión, que debe responder en el cafetal y guardar varios modelos, la reducción justifica la pérdida si el costo "
-        "no sube de forma apreciable; si subiera, la alternativa es cuantizar solo los pesos (rango dinámico).")]
+      P(f"Compromiso: el tamaño se divide por {n(a_['tamano_mb'] / d_['tamano_mb'], 1)}, el F1 macro pasa de "
+        f"{n(a_['f1_macro_prueba'], 3)} a {n(d_['f1_macro_prueba'], 3)} y el costo, de {a_['costo_prueba']} a "
+        f"{d_['costo_prueba']}. "
+        + (f"La latencia no mejoró: en la CPU x86 de Colab el INT8 tardó {n(d_['latencia_ms'], 1)} ms frente a "
+           f"{n(a_['latencia_ms'], 1)} ms del FP32. La latencia que importa es la de la tablet (ARM) y no se midió aquí; "
+           "la ganancia segura del INT8 es el tamaño. "
+           if d_["latencia_ms"] >= a_["latencia_ms"] else
+           f"La latencia baja de {n(a_['latencia_ms'], 1)} a {n(d_['latencia_ms'], 1)} ms. ")
+        + ("Con el costo sin cambio, la tablet lleva el INT8; " if d_["costo_prueba"] <= a_["costo_prueba"] else
+           "El costo subió con el INT8: hay que decidir si el ahorro de tamaño lo justifica; ")
+        + "si el costo subiera de forma apreciable, la alternativa es cuantizar solo los pesos (rango dinámico)."),
+      P(f"Frente a la Fase 2 (EfficientNet-B0: costo 22, 1 roya escapada y 17 falsas alarmas en la misma prueba), la "
+        f"ResNet-18 INT8 tiene costo {d_['costo_prueba']}, con {d_['FN_prueba']} escapadas y {d_['FP_prueba']} falsas "
+        "alarmas" + (f": menos visitas inútiles al cafetal a cambio de {d_['FN_prueba'] - 1} roya{'s' if d_['FN_prueba'] > 2 else ''} más sin detectar."
+                    if d_['FN_prueba'] > 1 and d_['FP_prueba'] < 17 else "."))]
 
 # ---------- 6 ----------
 cons = R["consistencia"]
@@ -190,7 +230,7 @@ E += [P("6. Exportación y ruta de despliegue", h1),
 E += [P("7. Uso de IA", h1),
       P("Cada uso de IA está en bitacora_ia/bitacora-ia-fase3.md con su decisión (aceptada, modificada o rechazada) y su "
         "verificación. Las cifras de este informe salen del JSON del cuaderno; no se escribieron a mano."),
-      Spacer(1, 3), P("Referencias", h1)]
+      CondPageBreak(3 * cm), Spacer(1, 3), P("Referencias", h1)]
 for r in [
     "Guío Español, A., Tamayo Uribe, E., Gómez Ayerbe, P., &amp; Mujica, M. P. (2021). <i>Marco ético para la inteligencia artificial en Colombia</i>. Departamento Administrativo de la Presidencia de la República.",
     "He, K., Zhang, X., Ren, S., &amp; Sun, J. (2016). Deep residual learning for image recognition. En <i>Proceedings of CVPR 2016</i> (pp. 770–778). https://doi.org/10.1109/CVPR.2016.90",
