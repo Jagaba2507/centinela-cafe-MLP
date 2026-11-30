@@ -8,8 +8,8 @@ Sistema de alerta temprana de **roya** (*Hemileia vastatrix*) en hojas de café 
 | --- | --- | --- |
 | Paso 0 · Propuesta de Datos | [`propuesta-de-datos-fase1.md`](propuesta-de-datos-fase1.md) y `00_prueba_acoplamiento.ipynb` (anexos A y B) | Enviada; pendiente de aprobación del docente |
 | **Fase 1** · MLP sobre rasgos tabulares de la imagen | [`01_centinela_fase1_mlp.ipynb`](01_centinela_fase1_mlp.ipynb) · [`informe/Informe_Fase1.pdf`](informe/Informe_Fase1.pdf) · [`bitacora_ia/bitacora-ia-fase1.md`](bitacora_ia/bitacora-ia-fase1.md) · [`presentacion_fase1.html`](presentacion_fase1.html) | Entregada |
-| Fase 2 · CNN (imagen) + LSTM/GRU (NASA POWER) + fusión | [`02_centinela_fase2_multimodal.ipynb`](02_centinela_fase2_multimodal.ipynb) · [`informe/Informe_Fase2.pdf`](informe/Informe_Fase2.pdf) · [`informe/Visualizaciones_Cliente_Fase2.pdf`](informe/Visualizaciones_Cliente_Fase2.pdf) · [`fase2/README.md`](fase2/README.md) · [`bitacora_ia/bitacora-ia-fase2.md`](bitacora_ia/bitacora-ia-fase2.md) | Resuelta; falta la revisión final del equipo y las firmas |
-| Fase 3 · Pipeline, GPU y despliegue en el borde | [`03_centinela_fase3_pipeline_despliegue.ipynb`](03_centinela_fase3_pipeline_despliegue.ipynb) · [`src/fase3/`](src/fase3/) · [`api/`](api/README.md) · [`fase3/README.md`](fase3/README.md) · [`bitacora_ia/bitacora-ia-fase3.md`](bitacora_ia/bitacora-ia-fase3.md) · [`informe/Informe_Fase3.pdf`](informe/Informe_Fase3.pdf) | Ejecutada en Colab (Tesla T4); falta la revisión del equipo, la presentación y las firmas |
+| Fase 2 · CNN (imagen) + LSTM/GRU (NASA POWER) + fusión | [`02_centinela_fase2_multimodal.ipynb`](02_centinela_fase2_multimodal.ipynb) · [`informe/Informe_Fase2.pdf`](informe/Informe_Fase2.pdf) · [`informe/Visualizaciones_Cliente_Fase2.pdf`](informe/Visualizaciones_Cliente_Fase2.pdf) · [`fase2/README.md`](fase2/README.md) · [`bitacora_ia/bitacora-ia-fase2.md`](bitacora_ia/bitacora-ia-fase2.md) · [`Sustentacion_Fase2_con_guion.pptx`](Sustentacion_Fase2_con_guion.pptx) | Resuelta; falta la revisión final del equipo y las firmas |
+| Fase 3 · Pipeline, GPU y despliegue en el borde | [`03_centinela_fase3_pipeline_despliegue.ipynb`](03_centinela_fase3_pipeline_despliegue.ipynb) · [`src/fase3/`](src/fase3/) · [`api/`](api/README.md) · [`fase3/README.md`](fase3/README.md) · [`bitacora_ia/bitacora-ia-fase3.md`](bitacora_ia/bitacora-ia-fase3.md) · [`informe/Informe_Fase3.pdf`](informe/Informe_Fase3.pdf) · [`Sustentacion_Fase3_con_guion.pptx`](Sustentacion_Fase3_con_guion.pptx) | Ejecutada en Colab (Tesla T4); falta la revisión del equipo y las firmas |
 
 **Objetivo binario:** `y = 1` si la hoja tiene roya (niveles 1–4) y `0` si está sana. Las hojas con ácaro rojo se excluyen (otra plaga).
 
@@ -96,3 +96,5 @@ Si PyTorch no está instalado, abre `instalar_entorno.ipynb` y ejecútalo una ve
 - NASA Langley Research Center. (2026). *POWER Project* [Conjunto de datos y API]. https://power.larc.nasa.gov/ (rama temporal de la Fase 2)
 
 Las imágenes no se incluyen en el repositorio. No hay personas identificables: el campo `Created By` de las exportaciones de Labelbox se descarta al cargar.
+
+**Presentaciones.** Los archivos `Sustentacion_Fase*_con_guion.pptx` llevan el guion de cada integrante en las notas del orador (se ven en modo presentación).
