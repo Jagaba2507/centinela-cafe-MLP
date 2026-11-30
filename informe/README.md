@@ -15,5 +15,3 @@ PDF de máximo 4 páginas sin contar las referencias, en APA 7, con cinco seccio
 ```bash
 python informe/generar_informe.py
 ```
-
-`borrador-informe-fase1.md` es el borrador previo de las secciones 1 y 2.
