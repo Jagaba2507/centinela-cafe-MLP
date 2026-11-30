@@ -9,6 +9,7 @@ Sistema de alerta temprana de **roya** (*Hemileia vastatrix*) en hojas de café 
 | Paso 0 · Propuesta de Datos | [`propuesta-de-datos-fase1.md`](propuesta-de-datos-fase1.md) y `00_prueba_acoplamiento.ipynb` (anexos A y B) | Enviada; pendiente de aprobación del docente |
 | **Fase 1** · MLP sobre rasgos tabulares de la imagen | [`01_centinela_fase1_mlp.ipynb`](01_centinela_fase1_mlp.ipynb) · [`informe/Informe_Fase1.pdf`](informe/Informe_Fase1.pdf) · [`bitacora_ia/bitacora-ia-fase1.md`](bitacora_ia/bitacora-ia-fase1.md) · [`presentacion_fase1.html`](presentacion_fase1.html) | Entregada |
 | Fase 2 · CNN (imagen) + LSTM/GRU (NASA POWER) + fusión | [`02_centinela_fase2_multimodal.ipynb`](02_centinela_fase2_multimodal.ipynb) · [`informe/Informe_Fase2.pdf`](informe/Informe_Fase2.pdf) · [`informe/Visualizaciones_Cliente_Fase2.pdf`](informe/Visualizaciones_Cliente_Fase2.pdf) · [`fase2/README.md`](fase2/README.md) · [`bitacora_ia/bitacora-ia-fase2.md`](bitacora_ia/bitacora-ia-fase2.md) | Resuelta; falta la revisión final del equipo y las firmas |
+| Fase 3 · Pipeline, GPU y despliegue en el borde | [`fase3/README.md`](fase3/README.md) (plan) · `scripts/preparar_datos_fase3.py` | En planeación |
 
 **Objetivo binario:** `y = 1` si la hoja tiene roya (niveles 1–4) y `0` si está sana. Las hojas con ácaro rojo se excluyen (otra plaga).
 
@@ -62,6 +63,7 @@ Si PyTorch no está instalado, abre `instalar_entorno.ipynb` y ejecútalo una ve
 ├── scripts/generar_figura1.py       # Figura 1 (tamaño del efecto y señal por severidad) sin ejecutar el cuaderno
 ├── scripts/generar_vault.py         # Notas automáticas del vault de Obsidian (código, resultados, referencias)
 ├── scripts/verificar_ajustes_fase1.py  # Verificación de los ajustes del 2026-11-14
+├── scripts/preparar_datos_fase3.py   # Recortes 224 × 224 en train/val/test por clase y zip para Colab
 ├── src/figuras.py                   # Funciones de figuras compartidas por cuaderno y scripts
 ├── resultados/                      # Tablas CSV, resultados.json y figuras/
 ├── checkpoints/                     # Modelo final de la Fase 1 (.pt) y pesos de la Fase 2 (fase2/*.pth)
