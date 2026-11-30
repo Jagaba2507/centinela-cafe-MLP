@@ -8,11 +8,12 @@ Volver a [[00 Inicio]] · cuando se resuelva una, pásala al [[Registro de decis
 - [ ] Conservar por escrito la confirmación del docente de que la Fase 2 va en equipo (la ficha dice «individual»).
 - [ ] Revisar la redacción del informe y de las visualizaciones de la Fase 2 (bitácora de la Fase 2, entrada 11, «Pendiente»).
 - [ ] Firmar la bitácora de la Fase 2 (los tres integrantes).
-- [ ] Fase 3: ejecutar el cuaderno 03 en Colab con GPU T4 y regenerar el informe con `resultados_fase3.json` (las cifras actuales son de la prueba rápida en CPU).
-- [ ] Fase 3: ¿qué modelo va a la tablet? Se decide con el costo en validación y la latencia del cuaderno 03, §4.4 ([[Registro de decisiones#D23]]).
+- [ ] Fase 3: medir la latencia del INT8 en una tablet real (en la CPU de Colab no aceleró).
 - [ ] Fase 3: conservar por escrito que el docente la dejó en equipo y firmar su bitácora.
 
 ## Resueltas
+- [x] Corrida de la Fase 3 en Colab (Tesla T4) → [[Resultados de la Fase 3]].
+- [x] Modelo de la tablet → ResNet-18 INT8, costo 39 frente a 48 en validación (falta el visto bueno del equipo; [[Registro de decisiones#D23]]).
 - [x] Modalidad y decisiones de la Fase 3 → [[Registro de decisiones#D22]] a D28.
 - [x] La Fase 2 se hace en equipo → confirmado el 2026-11-14 ([[Registro de decisiones#D12]]).
 - [x] Tres clases para la CNN (sana / leve / moderada a severa) → [[Registro de decisiones#D15]].
