@@ -27,3 +27,10 @@ resultados/fase2/figuras/a_muestras_clase_celular.png
 
 # Material de estudio para la sustentación: solo local
 sustentacion_fase2/
+
+# Fase 3: modelos exportados y checkpoints (van en el .zip de entrega o en Drive, no en el repositorio)
+exportados/
+checkpoints/fase3/
+# Fase 3: salidas de la prueba rápida en CPU (no son resultados; los reales salen de Colab con GPU)
+resultados/fase3/*_prueba*
+_prueba_*.ipynb

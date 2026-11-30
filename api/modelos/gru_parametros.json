@@ -1,0 +1,54 @@
+{
+ "descripcion": "GRU de la Fase 2: humedad relativa media de mañana (RH2M, %) con los 14 días previos",
+ "sitio": {
+  "nombre": "CIIDEA–ESPAM MFL",
+  "lat": -0.834206,
+  "lon": -80.177159
+ },
+ "ventana_dias": 14,
+ "variables": [
+  "T2M",
+  "RH2M",
+  "PRECTOTCORR",
+  "doy_sin",
+  "doy_cos"
+ ],
+ "media": {
+  "T2M": 26.21014938,
+  "RH2M": 69.96932601,
+  "PRECTOTCORR": 3.04700439,
+  "doy_sin": 0.00237893,
+  "doy_cos": 0.00420599
+ },
+ "desviacion": {
+  "T2M": 1.08531714,
+  "RH2M": 11.29852936,
+  "PRECTOTCORR": 5.72631751,
+  "doy_sin": 0.70635597,
+  "doy_cos": 0.70790238
+ },
+ "objetivo_media": 69.97160808435852,
+ "objetivo_desviacion": 11.299614947753259,
+ "percentiles_rh2m_entrenamiento": {
+  "50": 67.49,
+  "75": 80.76,
+  "90": 86.06
+ },
+ "tramo_entrenamiento": [
+  "1981-01-01",
+  "2012-02-27"
+ ],
+ "serie_sha256": "d84ca1d5ee0869514dfc5ea1f0c5dffc67e411b701219215eb51f6df4e47e66d",
+ "errores_verificacion": {
+  "validacion": {
+   "RMSE": 2.2054539888544697,
+   "MAE": 1.711019177830057,
+   "n": 2498
+  },
+  "prueba": {
+   "RMSE": 2.3210353634759016,
+   "MAE": 1.7944140416392078,
+   "n": 2860
+  }
+ }
+}

@@ -11,3 +11,11 @@ openpyxl
 scipy
 statsmodels
 reportlab
+# Fase 3: tf.data y LiteRT, exportación ONNX y API REST
+tensorflow
+onnx
+onnxscript
+onnxruntime
+fastapi
+uvicorn[standard]
+httpx

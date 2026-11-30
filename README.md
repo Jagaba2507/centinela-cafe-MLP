@@ -9,7 +9,7 @@ Sistema de alerta temprana de **roya** (*Hemileia vastatrix*) en hojas de café 
 | Paso 0 · Propuesta de Datos | [`propuesta-de-datos-fase1.md`](propuesta-de-datos-fase1.md) y `00_prueba_acoplamiento.ipynb` (anexos A y B) | Enviada; pendiente de aprobación del docente |
 | **Fase 1** · MLP sobre rasgos tabulares de la imagen | [`01_centinela_fase1_mlp.ipynb`](01_centinela_fase1_mlp.ipynb) · [`informe/Informe_Fase1.pdf`](informe/Informe_Fase1.pdf) · [`bitacora_ia/bitacora-ia-fase1.md`](bitacora_ia/bitacora-ia-fase1.md) · [`presentacion_fase1.html`](presentacion_fase1.html) | Entregada |
 | Fase 2 · CNN (imagen) + LSTM/GRU (NASA POWER) + fusión | [`02_centinela_fase2_multimodal.ipynb`](02_centinela_fase2_multimodal.ipynb) · [`informe/Informe_Fase2.pdf`](informe/Informe_Fase2.pdf) · [`informe/Visualizaciones_Cliente_Fase2.pdf`](informe/Visualizaciones_Cliente_Fase2.pdf) · [`fase2/README.md`](fase2/README.md) · [`bitacora_ia/bitacora-ia-fase2.md`](bitacora_ia/bitacora-ia-fase2.md) | Resuelta; falta la revisión final del equipo y las firmas |
-| Fase 3 · Pipeline, GPU y despliegue en el borde | [`fase3/README.md`](fase3/README.md) (plan) · `scripts/preparar_datos_fase3.py` | En planeación |
+| Fase 3 · Pipeline, GPU y despliegue en el borde | [`03_centinela_fase3_pipeline_despliegue.ipynb`](03_centinela_fase3_pipeline_despliegue.ipynb) · [`src/fase3/`](src/fase3/) · [`api/`](api/README.md) · [`fase3/README.md`](fase3/README.md) · [`bitacora_ia/bitacora-ia-fase3.md`](bitacora_ia/bitacora-ia-fase3.md) | Código listo y probado en CPU; falta la corrida en Colab con GPU, el informe con cifras reales y las firmas |
 
 **Objetivo binario:** `y = 1` si la hoja tiene roya (niveles 1–4) y `0` si está sana. Las hojas con ácaro rojo se excluyen (otra plaga).
 
@@ -46,6 +46,10 @@ jupyter nbconvert --to notebook --execute --inplace 01_centinela_fase1_mlp.ipynb
 python informe/generar_informe.py          # PDF a partir de resultados/resultados.json
 ```
 
+**Fase 3 (Colab con GPU T4).** `python scripts/preparar_datos_fase3.py` deja `datos/centinela_fase3_recortes_224.zip`; se sube a `MyDrive/centinela/` junto con el ZIP del repositorio y se ejecuta `03_centinela_fase3_pipeline_despliegue.ipynb` en Colab (Entorno de ejecución → GPU T4). El cuaderno escribe `resultados/fase3/resultados_fase3.json` y `python informe/generar_informe_fase3.py` arma el PDF. Sin GPU, el cuaderno entra en prueba rápida (pocas imágenes y épocas) y sus salidas llevan el sufijo `_prueba`: sirven para verificar el código, no se entregan.
+
+La API de la rama temporal: `uvicorn api.app:app --port 8000` (ver [`api/README.md`](api/README.md)).
+
 El cuaderno busca la carpeta de RoCoLe (con `Annotations/` y `Photos/`) en `ROCOLE_DIR`, `datos/rocole`, `../RoCoLe A robusta coffee leaf images dataset` o Google Drive. No necesita internet.
 
 La primera ejecución calcula los rasgos de las 1.560 fotos en unos minutos; las siguientes usan la caché. La semilla es 42 en `random`, `numpy` y `torch`, con algoritmos deterministas en CPU.
@@ -58,18 +62,22 @@ Si PyTorch no está instalado, abre `instalar_entorno.ipynb` y ejecútalo una ve
 ├── 00_prueba_acoplamiento.ipynb     # Paso 0: procedencia, EXIF y prueba de acoplamiento
 ├── 01_centinela_fase1_mlp.ipynb     # Fase 1: pasos 1 a 5 y auditoría a la IA
 ├── 02_centinela_fase2_multimodal.ipynb  # Fase 2: ramas A (CNN), B (RNN/LSTM/GRU) y C (fusión)
+├── 03_centinela_fase3_pipeline_despliegue.ipynb  # Fase 3: pipelines, aumento, AMP, INT8, exportación y ruta
 ├── propuesta-de-datos-fase1.md      # Propuesta de Datos (con anexos)
 ├── scripts/descargar_datos.py       # Descarga desde la fuente primaria (el repositorio no incluye datos)
 ├── scripts/generar_figura1.py       # Figura 1 (tamaño del efecto y señal por severidad) sin ejecutar el cuaderno
 ├── scripts/generar_vault.py         # Notas automáticas del vault de Obsidian (código, resultados, referencias)
 ├── scripts/verificar_ajustes_fase1.py  # Verificación de los ajustes del 2026-11-14
 ├── scripts/preparar_datos_fase3.py   # Recortes 224 × 224 en train/val/test por clase y zip para Colab
+├── scripts/preparar_api_fase3.py    # Exporta la GRU de la Fase 2 a ONNX para la API (y verifica sus errores)
 ├── src/figuras.py                   # Funciones de figuras compartidas por cuaderno y scripts
+├── src/fase3/                       # Fase 3: datos, aumentos, modelos, entrenar, evaluar y exportar
+├── api/                             # Fase 3: API REST (FastAPI + ONNX Runtime) de la GRU
 ├── resultados/                      # Tablas CSV, resultados.json y figuras/
 ├── checkpoints/                     # Modelo final de la Fase 1 (.pt) y pesos de la Fase 2 (fase2/*.pth)
-├── informe/                         # generar_informe.py e Informe_Fase1.pdf
-├── bitacora_ia/                     # Bitácoras de IA (Fase 1 y Fase 2)
-├── fase2/                           # Plan de la Fase 2 y ajustes a la Fase 1
+├── informe/                         # Generadores e informes en PDF de cada fase
+├── bitacora_ia/                     # Bitácoras de IA (fases 1, 2 y 3)
+├── fase2/ · fase3/                  # Planes y decisiones de cada fase
 ├── notas/                           # Vault de Obsidian: decisiones, mapas del código, referencias
 └── referencias/centinela.bib        # Referencias para importar en Zotero (Better BibTeX)
 ```
