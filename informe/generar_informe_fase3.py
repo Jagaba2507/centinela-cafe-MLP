@@ -56,8 +56,6 @@ def tabla(filas, anchos, resaltar=None):
     if resaltar is not None:
         est.append(("BACKGROUND", (0, resaltar), (-1, resaltar), colors.HexColor("#F6DDC4")))
     t.setStyle(TableStyle(est))
-    for i in range(len(filas[0])):
-        pass
     return t
 
 
@@ -81,13 +79,17 @@ if PRUEBA:
                "verificar el código. Ejecutar el cuaderno 03 en Colab con GPU y volver a generar este informe.", lead))
 
 # ---------- 1 ----------
-E += [P("1. Qué se industrializa", h1),
-      P("En pocas palabras: el modelo de imagen pasa de un cuaderno a una tablet que funciona sin internet, y el de clima "
-        "queda en la nube.", lead),
-      P("Se conservan el problema, el cliente, los datos (RoCoLe v2 sin ácaro rojo y NASA POWER), la partición de las fases "
-        "1 y 2 y el costo 5·FN + FP. Se entrena una ResNet-18 preentrenada (He et al., 2016), como pide la ficha, y se compara "
-        "con la EfficientNet-B0 de la Fase 2. La rama visual va a la tablet con LiteRT; la rama temporal (GRU de la Fase 2) "
-        "se sirve por API REST, porque las capas recurrentes no se exportan de forma fiable a LiteRT.")]
+n_tr = sum(v["train"] for v in R["conteo"].values())
+E += [P("1. Del cuaderno al cafetal", h1),
+      P("Hasta la Fase 2, Centinela era un cuaderno de Jupyter que detectaba roya en la foto de una hoja. En esta fase lo "
+        "convertimos en algo que un técnico pueda usar en el cafetal: un modelo de imagen que corre en una tablet sin internet "
+        "y un servicio en la nube que avisa cuando se espera humedad alta."),
+      P("Todo lo demás lo dejamos igual para que la comparación con las fases anteriores fuera justa: el problema, el cliente "
+        "(técnicos de extensión rural), los datos (RoCoLe v2 sin ácaro rojo y NASA POWER), la partición y el costo 5·FN + FP, "
+        "que castiga cinco veces más una roya que se escapa que una falsa alarma. La ficha pide una ResNet-18 preentrenada "
+        "(He et al., 2016). La entrenamos, pero antes de llevarla a la tablet la comparamos con la EfficientNet-B0 de la Fase 2. "
+        "El modelo de clima, la GRU de la Fase 2, no va en la tablet porque las capas recurrentes no se exportan bien a "
+        "LiteRT; por eso lo publicamos como una API.")]
 
 # ---------- 2 ----------
 pipe = {(r["variante"]): r for r in R["pipeline"]}
@@ -97,46 +99,50 @@ for v in ("base", "paralelo", "cache", "optimizado"):
         filas.append([v, n(pipe[v].get("tf.data"), 3), n(pipe[v].get("DataLoader"), 3)])
 sol = {s["dataloader"]: s["segundos_epoca"] for s in R["pipeline_solapamiento"]}
 E += [P("2. Pipeline de datos", h1),
-      P("En pocas palabras: si la CPU prepara el siguiente lote mientras la GPU calcula, la GPU no espera.", lead),
-      P("El mismo pipeline se implementó en tf.data y en DataLoader, con cuatro variantes. La Tabla 1 promedia las épocas "
-        "después de la primera, que llena la cache. El búfer de shuffle es del tamaño del conjunto (Murray et al., 2021)."),
+      P("La idea es sencilla: si la CPU va preparando el siguiente lote mientras la GPU entrena con el actual, la GPU no se "
+        "queda esperando. Montamos el mismo pipeline en tf.data y en el DataLoader de PyTorch y probamos cuatro variantes, de "
+        "la más simple a la más completa. La Tabla 1 deja por fuera la primera época, porque en ella se llena la cache y "
+        "arrancan los procesos de carga. Para barajar usamos un búfer del tamaño de todo el conjunto (Murray et al., 2021)."),
       tabla(filas, [3.2, 3.6, 3.8], resaltar=len(filas) - 1),
-      P("Tabla 1. Tiempo de recorrer el conjunto de entrenamiento según la variante del pipeline.", pie)]
-if sol:
-    E.append(P(f"Con entrenamiento real, una época de ResNet-18 tardó {n(sol.get('base'), 1)} s con el DataLoader base y "
-               f"{n(sol.get('optimizado'), 1)} s con el optimizado: el prefetch solapa la carga con el cómputo."))
+      P("Tabla 1. Segundos por época al recorrer el conjunto de entrenamiento, según la variante.", pie)]
 if all(v in pipe for v in ("base", "paralelo", "cache", "optimizado")):
-    frases = []
+    t = (f"Lo que más tiempo ahorra es la cache: el DataLoader pasa de {n(pipe['base']['DataLoader'], 2)} a "
+         f"{n(pipe['cache']['DataLoader'], 2)} s por época porque deja de decodificar las imágenes en cada vuelta. ")
     if pipe["paralelo"]["tf.data"] > pipe["base"]["tf.data"]:
-        frases.append(f"Con los {R['entorno'].get('cpu', 2)} núcleos de CPU de Colab, paralelizar la decodificación no ayudó a "
-                      f"tf.data ({n(pipe['paralelo']['tf.data'], 2)} frente a {n(pipe['base']['tf.data'], 2)} s)")
-    frases.append(f"lo que más ahorra es la cache: el DataLoader pasa de {n(pipe['base']['DataLoader'], 2)} a "
-                  f"{n(pipe['cache']['DataLoader'], 2)} s")
+        t += (f"Paralelizar, en cambio, no le sirvió a tf.data ({n(pipe['paralelo']['tf.data'], 2)} frente a "
+              f"{n(pipe['base']['tf.data'], 2)} s): Colab solo nos dio {R['entorno'].get('cpu', 2)} núcleos y, con imágenes "
+              "tan pequeñas, coordinar los hilos parece costar más de lo que se gana. ")
     if pipe["optimizado"]["DataLoader"] > pipe["cache"]["DataLoader"]:
-        frases.append("la variante optimizada es algo más lenta que solo cache porque además baraja cada época, algo que el "
-                      "entrenamiento necesita")
-    texto = "; ".join(frases) + "."
-    E.append(P(texto[0].upper() + texto[1:]))
+        t += ("La variante optimizada queda un poco por encima de la que solo usa cache porque además baraja los datos en "
+              "cada época, algo que el entrenamiento sí necesita. ")
+    if sol:
+        t += (f"Donde más se nota el prefetch es entrenando: una época de ResNet-18 bajó de {n(sol.get('base'), 1)} s con el "
+              f"DataLoader base a {n(sol.get('optimizado'), 1)} s con el optimizado.")
+    E.append(P(t))
 
 # ---------- 3 ----------
 filas = [["Variante", "Exactitud val", "Costo val", "F1 macro val"]]
 for a in R["aumento"]:
     filas.append([a["variante"], n(a["exactitud_va_final"], 3), a["costo_va"], n(a["f1_macro_va"], 3)])
 E += [P("3. Aumento de datos", h1),
-      P("Volteos, rotación de ±20°, recorte con acercamiento y brillo y contraste de ±20 %. No se toca el tono ni la "
-        "saturación: el amarillo-naranja de la pústula es la señal. Técnica avanzada: CutMix (Yun et al., 2019), que conserva "
-        "lesiones locales mejor que Mixup (Zhang et al., 2018)."),
+      P(f"Con {n_tr:,} fotos de entrenamiento".replace(",", ".") + ", el aumento de datos ayuda a que la red no memorice. "
+        "Usamos volteos, rotaciones de hasta 20°, recortes con acercamiento y cambios de brillo y contraste de hasta 20 %. "
+        "No tocamos el tono ni la saturación, porque el amarillo-naranja de la pústula es justo lo que delata la roya. Como "
+        "técnica avanzada elegimos CutMix (Yun et al., 2019), que pega un recorte de otra hoja y mezcla las etiquetas en la "
+        "misma proporción. Lo preferimos a Mixup (Zhang et al., 2018) porque conserva las lesiones pequeñas en vez de "
+        "difuminarlas."),
       tabla(filas, [4.2, 2.6, 2.2, 2.6]),
-      P("Tabla 2. Validación tras diez épocas con la misma semilla.", pie)]
+      P("Tabla 2. Validación después de diez épocas con la misma semilla.", pie)]
 au = {a["variante"]: a for a in R["aumento"]}
 if len(au) == 3:
     s_, c_, m_ = au["sin aumento"], au["con aumento"], au["aumento + CutMix"]
-    E.append(P(f"El aumento bajó el costo de validación de {s_['costo_va']} a {c_['costo_va']}"
-               + (f", y CutMix a {m_['costo_va']}" if m_["costo_va"] < c_["costo_va"] else "")
-               + (f", aunque con un F1 macro algo menor ({n(m_['f1_macro_va'], 3)} frente a {n(c_['f1_macro_va'], 3)}): "
-                  "se prefiere el costo porque es el criterio del proyecto (una roya escapada pesa 5 veces una falsa alarma). "
-                  if m_["f1_macro_va"] < c_["f1_macro_va"] else ". ")
-               + "El entrenamiento final usa aumento con CutMix."))
+    t = f"Tras diez épocas, el aumento bajó el costo de validación de {s_['costo_va']} a {c_['costo_va']}"
+    t += f", y con CutMix llegó a {m_['costo_va']}. " if m_["costo_va"] < c_["costo_va"] else ". "
+    if m_["f1_macro_va"] < c_["f1_macro_va"]:
+        t += (f"El F1 macro de CutMix quedó un poco por debajo ({n(m_['f1_macro_va'], 3)} frente a {n(c_['f1_macro_va'], 3)}), "
+              "pero nos quedamos con CutMix porque el costo es el criterio del proyecto y el F1 macro pesa igual todos los "
+              "errores.")
+    E.append(P(t))
 
 # ---------- 4 ----------
 amp = {a["modo"]: a for a in R["amp"]}
@@ -145,20 +151,27 @@ filas = [["Modo", "Tipo", "VRAM máx. (MB)", "s/época", "Pérdida val final"]]
 for a in R["amp"]:
     filas.append([a["modo"], a["tipo"], n(a.get("vram_max_mb"), 0), n(a["segundos_epoca"], 1), n(a["perdida_va_final"], 3)])
 E += [P("4. Entrenamiento en GPU", h1),
-      P("En pocas palabras: calcular en 16 bits gasta menos memoria y entrena más rápido, con los pesos maestros en 32 bits.", lead),
+      P(f"Entrenamos en una {ent['gpu']} de Colab con precisión mixta: los cálculos se hacen en 16 bits, que ocupan la mitad "
+        "de memoria, y los pesos maestros se guardan en 32 bits para no perder exactitud (Micikevicius et al., 2018)."),
       tabla(filas, [3.0, 2.6, 2.8, 2.0, 2.8]),
-      P("Tabla 3. ResNet-18 en FP32 y con precisión mixta (AMP), misma semilla y mismas épocas.", pie)]
+      P("Tabla 3. ResNet-18 en FP32 y con precisión mixta, con la misma semilla y las mismas épocas.", pie)]
 if f32.get("vram_max_mb") and mix.get("vram_max_mb"):
-    E.append(P(f"La precisión mixta redujo la VRAM máxima en {pct(1 - mix['vram_max_mb'] / f32['vram_max_mb'])} y aceleró la "
-               f"época {n(f32['segundos_epoca'] / mix['segundos_epoca'], 2)} veces. El ahorro es menor que la mitad porque los "
-               f"pesos maestros, sus gradientes y los estados del optimizador siguen en 32 bits (Micikevicius et al., 2018)."))
+    E.append(P(f"Con precisión mixta, la memoria máxima bajó un {pct(1 - mix['vram_max_mb'] / f32['vram_max_mb'])} y cada "
+               f"época fue {n(f32['segundos_epoca'] / mix['segundos_epoca'], 2)} veces más rápida. El ahorro no llega a la "
+               "mitad porque los pesos maestros, los gradientes y el estado del optimizador siguen en 32 bits. La ganancia "
+               "en tiempo es pequeña, seguramente porque con lotes de 32 imágenes la GPU no alcanza a llenarse."))
 oom = [o for o in R.get("oom", []) if o["resultado"] != "ok"]
 if oom:
-    E.append(P("CUDA OOM: " + "; ".join(f"{o['modo']} con lote {o['lote']}" for o in oom) + ". Solución aplicada: lote de "
-               "32 y precisión mixta; alternativas: acumular gradientes o recalcular activaciones."))
+    E.append(P("Para provocar el error de memoria (CUDA OOM) fuimos subiendo el tamaño del lote. "
+               + " ".join(f"{'En 32 bits' if o['modo'] == 'FP32' else 'Con precisión mixta'} la GPU se llenó con un lote de "
+                          f"{o['lote']:,} imágenes.".replace(",", ".") for o in oom)
+               + " En el entrenamiento usamos lotes de 32; si hiciera falta más, se puede acumular gradientes o recalcular "
+               "activaciones."))
 hf = R["entrenamiento_final"]
-E.append(P(f"El entrenamiento final corrió {len(hf)} épocas con parada temprana y un checkpoint completo (modelo, "
-           f"optimizador, escalador e historial) cada 5 épocas en Drive, con reanudación si Colab corta la sesión."))
+mejor_ep = min(hf, key=lambda r: r["perdida_va"])
+E.append(P(f"El entrenamiento final duró {len(hf)} épocas. La mejor fue la {mejor_ep['epoca']} y, como en las seis "
+           "siguientes no mejoró, la parada temprana lo detuvo. Cada cinco épocas guardamos en Drive un checkpoint completo "
+           "(modelo, optimizador, escalador e historial) para poder retomar si Colab cortaba la sesión."))
 E += figura("curvas_entrenamiento.png", 15.5, "Figura 1. Pérdida de validación en FP32 y con precisión mixta (izquierda) y "
             "entrenamiento final con sus checkpoints (derecha).")
 sel = R["comparacion_validacion"]
@@ -170,13 +183,16 @@ E += [tabla(filas, [4.0, 2.0, 1.5, 1.6, 1.7, 1.6, 2.2], resaltar=1),
       P("Tabla 4. ResNet-18 (Fase 3) frente a EfficientNet-B0 (Fase 2) en validación, cada una con su umbral por costo.", pie)]
 if len(sel) == 2:
     r18, eff = sel[0], sel[1]
-    mejor = r18 if r18["costo"] <= eff["costo"] else eff
-    E.append(P(f"Decisión (D23): a la tablet va la {mejor['modelo'].split(' (')[0]}, por su menor costo en validación "
-               f"({r18['costo']} frente a {eff['costo']}), elegida sin mirar la prueba. A cambio es "
-               f"{n(r18['latencia_cpu_ms'] / eff['latencia_cpu_ms'], 1)} veces más lenta en CPU "
-               f"({n(r18['latencia_cpu_ms'], 0)} frente a {n(eff['latencia_cpu_ms'], 0)} ms por imagen); para revisar una hoja "
-               "a la vez en el cafetal esa espera no cambia el uso." if mejor is r18 else
-               f"Decisión (D23): la EfficientNet-B0 tuvo menor costo en validación; la ResNet-18 se exporta porque la ficha la pide."))
+    if r18["costo"] <= eff["costo"]:
+        E.append(P("Antes de llevar la ResNet-18 a la tablet la comparamos en validación con la EfficientNet-B0 de la Fase 2, "
+                   f"cada una con el umbral que minimiza su costo. Ganó la ResNet-18, con costo {r18['costo']} frente a "
+                   f"{eff['costo']}, y por eso es la que va a la tablet (D23); la prueba no se usó para decidir. El precio es "
+                   f"la velocidad: en CPU tarda {n(r18['latencia_cpu_ms'], 0)} ms por imagen, contra "
+                   f"{n(eff['latencia_cpu_ms'], 0)} de la EfficientNet. Para un técnico que revisa una hoja a la vez, esa "
+                   "diferencia no se nota."))
+    else:
+        E.append(P(f"En validación la EfficientNet-B0 tuvo menor costo ({eff['costo']} frente a {r18['costo']}); exportamos "
+                   "la ResNet-18 porque la ficha la pide, y lo dejamos declarado."))
 
 # ---------- 5 ----------
 b = {r["modelo"]: r for r in R["borde"]}
@@ -187,49 +203,60 @@ filas = [["Métrica", "Antes: LiteRT FP32", "Después: LiteRT INT8"],
          ["F1 macro en prueba", n(a_["f1_macro_prueba"], 3), n(d_["f1_macro_prueba"], 3)],
          ["Costo 5·FN + FP en prueba", a_["costo_prueba"], d_["costo_prueba"]],
          ["Recall de roya leve en prueba", n(a_["recall_leve_prueba"], 3), n(d_["recall_leve_prueba"], 3)]]
+t5 = (f"El INT8 pesa {n(a_['tamano_mb'] / d_['tamano_mb'], 1)} veces menos ({n(d_['tamano_mb'], 1)} MB frente a "
+      f"{n(a_['tamano_mb'], 1)}), " + (f"el costo en prueba se mantuvo en {d_['costo_prueba']}" if d_['costo_prueba'] == a_['costo_prueba'] else f"el costo en prueba pasó de {a_['costo_prueba']} a {d_['costo_prueba']}") + " y el F1 macro pasó de "
+      f"{n(a_['f1_macro_prueba'], 3)} a {n(d_['f1_macro_prueba'], 3)}. ")
+if d_["latencia_ms"] >= a_["latencia_ms"]:
+    t5 += (f"La latencia, en cambio, no mejoró: en la CPU de Colab el INT8 tardó {n(d_['latencia_ms'], 1)} ms y el FP32, "
+           f"{n(a_['latencia_ms'], 1)}. Esa CPU es x86 y una tablet suele ser ARM, así que la latencia real queda pendiente de "
+           "medir en el dispositivo. Por ahora la ventaja segura del INT8 es el tamaño")
+else:
+    t5 += f"Además, la latencia bajó de {n(a_['latencia_ms'], 1)} a {n(d_['latencia_ms'], 1)} ms"
+t5 += (", y como no empeora el costo, es la versión que proponemos para la tablet." if d_["costo_prueba"] <= a_["costo_prueba"]
+       else ". Como el costo subió, queda por decidir si el ahorro de tamaño lo justifica; la alternativa es cuantizar solo "
+            "los pesos.")
 E += [P("5. Optimización para el borde", h1),
-      P("En pocas palabras: con pesos de 8 bits el modelo ocupa la cuarta parte; se mide cuánto se pierde.", lead),
-      P("La ResNet-18 se reescribió en Keras con los mismos pesos (máxima diferencia de salida "
-        f"{R['keras_vs_torch_max_dif']:.1e}) y se convirtió a LiteRT con cuantización entera tras el entrenamiento, calibrada "
-        "con 200 fotos de entrenamiento (Jacob et al., 2018). Cada versión usa su umbral elegido en validación."),
+      P("Una tablet tiene poca memoria, así que comprimimos el modelo. Primero reescribimos la ResNet-18 en Keras y le "
+        f"copiamos los pesos de PyTorch (las salidas difieren como mucho en {R['keras_vs_torch_max_dif']:.1e}). Luego la "
+        "pasamos a LiteRT y la cuantizamos a enteros de 8 bits, calibrando con 200 fotos de entrenamiento (Jacob et al., "
+        "2018). Cada versión usa el umbral que eligió en validación."),
       tabla(filas, [6.0, 3.6, 3.6]),
       P("Tabla 5. Efecto de la cuantización INT8. La prueba (186 hojas) se evaluó una sola vez.", pie),
-      P(f"Compromiso: el tamaño se divide por {n(a_['tamano_mb'] / d_['tamano_mb'], 1)}, el F1 macro pasa de "
-        f"{n(a_['f1_macro_prueba'], 3)} a {n(d_['f1_macro_prueba'], 3)} y el costo, de {a_['costo_prueba']} a "
-        f"{d_['costo_prueba']}. "
-        + (f"La latencia no mejoró: en la CPU x86 de Colab el INT8 tardó {n(d_['latencia_ms'], 1)} ms frente a "
-           f"{n(a_['latencia_ms'], 1)} ms del FP32. La latencia que importa es la de la tablet (ARM) y no se midió aquí; "
-           "la ganancia segura del INT8 es el tamaño. "
-           if d_["latencia_ms"] >= a_["latencia_ms"] else
-           f"La latencia baja de {n(a_['latencia_ms'], 1)} a {n(d_['latencia_ms'], 1)} ms. ")
-        + ("Con el costo sin cambio, la tablet lleva el INT8; " if d_["costo_prueba"] <= a_["costo_prueba"] else
-           "El costo subió con el INT8: hay que decidir si el ahorro de tamaño lo justifica; ")
-        + "si el costo subiera de forma apreciable, la alternativa es cuantizar solo los pesos (rango dinámico)."),
-      P(f"Frente a la Fase 2 (EfficientNet-B0: costo 22, 1 roya escapada y 17 falsas alarmas en la misma prueba), la "
-        f"ResNet-18 INT8 tiene costo {d_['costo_prueba']}, con {d_['FN_prueba']} escapadas y {d_['FP_prueba']} falsas "
-        "alarmas" + (f": menos visitas inútiles al cafetal a cambio de {d_['FN_prueba'] - 1} roya{'s' if d_['FN_prueba'] > 2 else ''} más sin detectar."
-                    if d_['FN_prueba'] > 1 and d_['FP_prueba'] < 17 else "."))]
+      P(t5)]
+if d_["FP_prueba"] < 17 and d_["FN_prueba"] > 1:
+    E.append(P(f"Frente a la Fase 2, en las mismas 186 hojas, pasamos de costo 22 a {d_['costo_prueba']}. Lo que cambió fue el "
+               f"tipo de error: las falsas alarmas bajaron de 17 a {d_['FP_prueba']}, pero se escaparon {d_['FN_prueba']} "
+               "royas en lugar de 1. Es una diferencia pequeña y no la presentamos como un modelo mejor; lo que sí muestra es "
+               "que comprimirlo no le quitó capacidad."))
 
 # ---------- 6 ----------
 cons = R["consistencia"]
-ok = [c["formato"] for c in cons if c["allclose_1e-4"]]
+ok = [c["formato"].replace(" recargado", "") for c in cons if c["allclose_1e-4"]]
 E += [P("6. Exportación y ruta de despliegue", h1),
-      P(f"Se exportaron .pth, .keras y .onnx (torch.export, un solo archivo, lote dinámico). ONNX Runtime reproduce a PyTorch "
-        f"con lotes de 1 y 4 (máxima diferencia {R['onnx_max_dif']:.1e}, atol = 1e-4). Coinciden con np.allclose: "
-        f"{', '.join(ok)}; el INT8 conserva la clase de las cuatro fotos de control y su efecto se mide en la Tabla 5."),
-      P("<b>Ruta.</b> Rama visual: la tablet recorta la hoja y ejecuta la ResNet-18 INT8 con LiteRT, sin conexión; guarda la "
-        "foto y el resultado y sincroniza cuando hay señal. Rama temporal: la GRU de la Fase 2, exportada a ONNX, se sirve con "
-        "FastAPI y ONNX Runtime; recibe 14 días de NASA POWER y devuelve la humedad de mañana con un aviso por percentiles del "
-        "sitio. Se eligió PyTorch como framework principal (fases 1 y 2) y ONNX como pasaporte; Keras solo como puente a LiteRT."),
-      P("<b>Transparencia y beneficio social</b> (Guío Español et al., 2021). La app muestra la probabilidad y el umbral, y "
-        "declara el alcance: un sitio, café robusta, cuatro celulares. Falsos negativos: umbral con costo 5:1 y revisión manual "
-        "de hojas cercanas al umbral. Falsos positivos: la alerta lleva a verificar en campo, nunca a fumigar sin confirmar. "
-        "El aviso de clima no diagnostica hojas: en la Fase 2 se mostró que no aporta al diagnóstico.")]
+      P("Exportamos el modelo en tres formatos. El .pth es el de PyTorch, nuestro framework principal desde la Fase 1; el "
+        ".keras sirve de puente hacia LiteRT; y el .onnx es la versión portable, exportada con torch.export en un solo archivo "
+        "y con tamaño de lote libre. Para comprobar que todos responden lo mismo usamos np.allclose con tolerancia 1e-4. ONNX "
+        f"Runtime coincide con PyTorch con lotes de 1 y 4 (diferencia máxima {R['onnx_max_dif']:.1e}), y también coinciden "
+        f"{', '.join(ok[:-1])} y {ok[-1]}. El INT8 no pasa esa prueba, como es de esperar al redondear a enteros, pero predice "
+        "la misma clase en las cuatro fotos de control."),
+      P("La ruta de despliegue tiene dos partes. En la tablet, el técnico toma la foto, la app recorta la hoja y la ResNet-18 "
+        "INT8 calcula la probabilidad de roya sin necesidad de internet; el resultado se guarda y se sincroniza cuando hay "
+        "señal. En la nube, una API hecha con FastAPI y ONNX Runtime recibe los últimos 14 días de clima de NASA POWER y la GRU "
+        "de la Fase 2 pronostica la humedad del día siguiente, con un aviso normal, alto o muy alto según los percentiles del "
+        "propio sitio."),
+      P("Siguiendo el marco ético colombiano para la IA (Guío Español et al., 2021), la app muestra la probabilidad y el "
+        "umbral, y deja claro su alcance: un solo sitio, café robusta y fotos de cuatro celulares. Para que se escapen menos "
+        "royas usamos el costo 5:1 y pedimos revisar a mano las hojas cercanas al umbral. Una falsa alarma solo lleva a "
+        "verificar en campo, nunca a fumigar sin confirmar. El aviso de clima no diagnostica hojas, porque en la Fase 2 vimos "
+        "que no mejora el diagnóstico.")]
 
 # ---------- 7 ----------
 E += [P("7. Uso de IA", h1),
-      P("Cada uso de IA está en bitacora_ia/bitacora-ia-fase3.md con su decisión (aceptada, modificada o rechazada) y su "
-        "verificación. Las cifras de este informe salen del JSON del cuaderno; no se escribieron a mano."),
+      P("Usamos Claude Code como asistente de código y de redacción. Cada uso quedó registrado en "
+        "bitacora_ia/bitacora-ia-fase3.md con lo que pedimos, lo que propuso y si lo aceptamos, lo modificamos o lo rechazamos. "
+        "Encontramos cuatro fallos. El más serio fue que medía el tiempo de la primera época, que incluye arrancar los procesos "
+        "de carga, y eso hacía parecer tres veces más lento el pipeline optimizado. Todas las cifras de este informe salen del "
+        "JSON que genera el cuaderno."),
       CondPageBreak(3 * cm), Spacer(1, 3), P("Referencias", h1)]
 for r in [
     "Guío Español, A., Tamayo Uribe, E., Gómez Ayerbe, P., &amp; Mujica, M. P. (2021). <i>Marco ético para la inteligencia artificial en Colombia</i>. Departamento Administrativo de la Presidencia de la República.",
