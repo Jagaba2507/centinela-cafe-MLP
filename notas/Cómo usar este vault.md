@@ -16,7 +16,8 @@ Volver a [[00 Inicio]]
 3. **Colección «centinela»:** tiene las 15 referencias, verificadas el 2026-11-14 contra Crossref, DataCite, PMLR, NeurIPS y el Gestor Normativo (bitácora de la Fase 2, entradas 7 y 8).
 4. **Claves de cita fijas:** cada elemento tiene su clave en el campo «Citation Key» (y como `Citation Key: …` en Extra), igual al nombre de su nota `@clave`. No uses «Refresh BibTeX key», porque cambiaría la clave y rompería los enlaces del vault.
 5. **Exportación automática:** la colección se exporta con Better BibTeX y «Keep updated» a `referencias/centinela.bib`. Cada cambio en Zotero reescribe ese archivo solo; luego `python scripts/generar_vault.py` crea la nota de cada referencia nueva.
-6. **Agregar una fuente nueva:** con la varita («Agregar elemento por identificador») pega el DOI solo, por ejemplo `10.17632/c5yvn32dzg.2`, sin rutas de carpetas. Después fija su clave en «Citation Key» con el formato autor + año + palabra (por ejemplo `he2016deep`).
+6. **Si Better BibTeX desaparece** (pasó el 2026-11-26, probablemente con una actualización de Zotero): reinstálalo y vuelve a exportar la colección con «Keep updated» sobre `referencias/centinela.bib`. Las claves de cita se conservan, porque viven en el campo «Citation Key» de Zotero.
+7. **Agregar una fuente nueva:** con la varita («Agregar elemento por identificador») pega el DOI solo, por ejemplo `10.17632/c5yvn32dzg.2`, sin rutas de carpetas. Después fija su clave en «Citation Key» con el formato autor + año + palabra (por ejemplo `he2016deep`).
 
 ## 3. Conectar Zotero con Obsidian
 - El complemento **Zotero Integration** 3.2.1 ya está instalado en el vault (`.obsidian/plugins/`). La primera vez que se abre el vault, Obsidian pregunta si confías en el autor: hay que elegir «Confiar en el autor y activar complementos».

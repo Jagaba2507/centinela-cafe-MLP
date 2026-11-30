@@ -19,3 +19,8 @@ Primero una frase para cualquier persona y luego el detalle técnico. Volver a [
 - **Embedding:** el vector de números con el que una rama resume lo que vio, para pasárselo a la fusión.
 - **Fusión tardía:** concatenar los embeddings de imagen y de clima y decidir con una cabeza densa ([[@baltrusaitis2019multimodal]]).
 - **Ablación:** comparar solo imagen, solo clima y fusión para medir cuánto aporta cada fuente.
+- **ARIMA:** un modelo estadístico clásico que pronostica una serie con sus propios valores pasados y errores, con relaciones lineales ([[@box2016time]]).
+- **Persistencia:** la predicción más simple posible, «mañana igual que hoy»; cualquier modelo útil debe superarla.
+- **RMSE, MAE y MAPE:** cuánto se equivoca el pronóstico en promedio; el RMSE castiga más los errores grandes, el MAE los pesa igual y el MAPE los expresa en porcentaje.
+- **Macro F1:** el promedio del F1 de cada clase, sin dar más peso a la clase con más fotos.
+- **One-hot:** codificar una categoría (por ejemplo, el día de toma) como un vector con un 1 en su posición y 0 en las demás.
