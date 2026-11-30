@@ -27,6 +27,7 @@ CUADERNOS = {
     "00_prueba_acoplamiento.ipynb": "Cuaderno 00 · Prueba de acoplamiento",
     "01_centinela_fase1_mlp.ipynb": "Cuaderno 01 · Fase 1 MLP",
     "02_centinela_fase2_multimodal.ipynb": "Cuaderno 02 · Fase 2 multimodal",
+    "03_centinela_fase3_pipeline_despliegue.ipynb": "Cuaderno 03 · Fase 3 pipeline y despliegue",
 }
 ESCRITORES = re.compile(r"to_csv\(|savefig\(|torch\.save\(|guardar_fig\(|figura_eda\(|graficar_curvas\(|json\.dump\(")
 ARCHIVO = re.compile(r'["\']([\w\-./{}]+\.(?:csv|png|json|pth|pt|pdf))["\']')

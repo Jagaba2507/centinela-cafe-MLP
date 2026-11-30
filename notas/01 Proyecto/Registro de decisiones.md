@@ -27,6 +27,13 @@ Volver a [[00 Inicio]] · nuevas decisiones con [[Plantilla · Decisión]] · de
 | D19 | 2026-11-14 | Se declara el resultado negativo de la fusión: el clima rinde igual que el día de toma en *one-hot*. | Ablación y control del día; χ² clase–día = 25,57 (p = 0,0012); [[Rama C · Fusión]] | Cuaderno 02, §4; `checkpoints/fase2/fusion_final.pth` |
 | D20 | 2026-11-14 | El modelo de imagen se mantiene aunque la cabeza «solo imagen» de la ablación tuvo menor costo en prueba (9 frente a 22). | En validación la CNN fue mejor (48 frente a 56); elegir con la prueba la convertiría en otra validación | Cuaderno 02, §4.2 |
 | D21 | 2026-11-26 | Citar ARIMA con Box et al. (2016) y registrar los resultados de la Fase 2 en el vault. | Revisión de trazabilidad; bitácora de la Fase 2, entrada 12 | Cuaderno 02, §3; informe de la Fase 2; `scripts/generar_vault.py` |
+| D22 | 2026-11-30 | La Fase 3 se trabaja entre los 3 integrantes. | El docente la dejó en equipo (la ficha dice «Individual») | — |
+| D23 | 2026-11-30 | ResNet-18 preentrenada, comparada en validación con la EfficientNet-B0 de la Fase 2; a la tablet va la elegida por costo en validación y latencia. | Ficha de la Fase 3; [[Plan de la Fase 3]] | Cuaderno 03, §4.4 |
+| D24 | 2026-11-30 | Se mantienen las tres clases y la alerta binaria P(leve) + P(moderada a severa). | Comparación directa con las fases 1 y 2 | `src/fase3/evaluar.py` |
+| D25 | 2026-11-30 | El `.keras` es una ResNet-18 en Keras con los pesos copiados de PyTorch; de él sale el LiteRT INT8. | Equivalencia verificada con `np.allclose` (atol 1e-4) | `src/fase3/modelos.py`; cuaderno 03, §5 |
+| D26 | 2026-11-30 | Aumento sin cambios de tono ni saturación; técnica avanzada: CutMix. | La pústula amarillo-naranja es la señal (Fase 2); [[@yun2019cutmix]] | `src/fase3/aumentos.py`; cuaderno 03, §3 |
+| D27 | 2026-11-30 | La normalización de ImageNet va dentro del modelo; la entrada es la foto recortada en [0, 1]. | La app no reimplementa el preprocesamiento | `src/fase3/modelos.py` |
+| D28 | 2026-11-30 | La GRU de la Fase 2 se exporta a ONNX y se sirve con FastAPI + ONNX Runtime. | Las capas recurrentes no se exportan de forma fiable a LiteRT (ficha) | `api/`; `scripts/preparar_api_fase3.py` |
 
 ## Decisiones pendientes
 Ver [[Preguntas abiertas]].
