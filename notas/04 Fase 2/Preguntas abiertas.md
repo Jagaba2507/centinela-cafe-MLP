@@ -3,13 +3,13 @@
 Volver a [[00 Inicio]] · cuando se resuelva una, pásala al [[Registro de decisiones]].
 
 ## Abiertas
-- [ ] El repositorio es **privado** y el anexo C de la Propuesta dice que es público: Jaime Andres Garcia Barros (dueño) lo vuelve público en Settings → General → Change repository visibility.
 - [ ] Revisar la redacción del informe y de las visualizaciones de la Fase 2 (bitácora de la Fase 2, entrada 11, «Pendiente»).
-- [ ] Firmar la bitácora de la Fase 2 (los tres integrantes).
 - [ ] Fase 3: medir la latencia del INT8 en una tablet real (en la CPU de Colab no aceleró).
 - [ ] Fase 3: falta la firma de Jaime Andres Garcia Barros en la bitácora.
 
 ## Resueltas
+- [x] Bitácora de la Fase 2 firmada por los tres integrantes (2026-11-26).
+- [x] Repositorio público, como dice el anexo C de la Propuesta (verificado el 2026-12-01).
 - [x] Propuesta de Datos → aprobada por el docente (confirmado el 2026-11-30).
 - [x] Modalidad en equipo de las fases 2 y 3 → el docente la autorizó en clase (confirmado el 2026-11-30).
 - [x] Corrida de la Fase 3 en Colab (Tesla T4) → [[Resultados de la Fase 3]].

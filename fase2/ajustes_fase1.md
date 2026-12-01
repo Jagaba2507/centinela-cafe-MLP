@@ -18,6 +18,6 @@ python scripts/verificar_ajustes_fase1.py
 
 **El cuaderno 01 se volvió a ejecutar completo el 2026-11-14**, con los ajustes y la nueva Figura 1 (`jupyter nbconvert --execute`). No hubo errores, quedaron sus 13 figuras, y `resultados/resultados.json` es idéntico al del 2026-11-07 en todas las cifras: solo cambian la fecha de ejecución y la Figura 1. Así se confirma que los ajustes no alteran ningún resultado.
 
-## Pendiente de confirmar por el equipo
+## Confirmado por el equipo
 
-- **Estado de la Propuesta de Datos.** El README y el guion la dan como «pendiente de aprobación», mientras que el cuaderno 01 y la bitácora (entrada 3) la dan como aprobada. Hay que dejar un solo estado, el real.
+- **Estado de la Propuesta de Datos.** El README y el guion la daban como «pendiente de aprobación», mientras que el cuaderno 01 y la bitácora (entrada 3) la daban como aprobada. El equipo confirmó el 2026-11-30 que está aprobada, y el README ya lo dice.
