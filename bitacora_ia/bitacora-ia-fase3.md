@@ -55,6 +55,6 @@ La IA escribió el texto de la sección 5 suponiendo que el INT8 siempre es más
 
 | Integrante | Firma | Fecha |
 | --- | --- | --- |
-| Jaime Andres Garcia Barros | | |
+| Jaime Andres Garcia Barros | Andres Garcia B. | 2026/12/01 |
 | Adrian Felipe Grateron Ramirez |Adrian Felipe Grateron|2026/11/30|
 | Jhonatan Smith Doncel Murillo |Jhonatan Smith Doncel|2026/11/30|
