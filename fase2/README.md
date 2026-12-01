@@ -115,13 +115,11 @@ Las 1.393 fotos caen en solo 5 días, y el 76 % se tomó el 10 y el 11 de abril 
 3. ~~Descargar la serie ampliada de NASA POWER~~ Hecho: 1981–2026, SHA-256 en `resultados/fase2/resultados_fase2.json`.
 4. ~~Ramas A y B~~ Hecho en el cuaderno 02 (en CPU).
 5. ~~Rama C~~ Hecho: resultado negativo declarado.
-6. Informe, figuras para el cliente y pesos: hechos. **Falta:** revisar la redacción (bitácora, entrada 11) y firmar la bitácora.
+6. Informe, figuras para el cliente y pesos: hechos. **Falta:** revisar la redacción (bitácora, entrada 11). La bitácora ya tiene las tres firmas.
 
 ## 7. Preguntas abiertas para el equipo
 
-- ¿La Propuesta de Datos está aprobada o pendiente? Hoy el repositorio dice las dos cosas.
-- El repositorio es privado, pero el anexo C de la Propuesta dice que es público: compartirlo con el docente o corregir esa línea.
-- Resueltas: equipo de tres (D12), tres clases (D15), fusión con la Opción 1 (D13) y clima desde 1981 (D17).
+- Resueltas: equipo de tres (D12), tres clases (D15), fusión con la Opción 1 (D13), clima desde 1981 (D17), Propuesta de Datos aprobada (2026-11-30) y repositorio público (2026-12-01).
 
 ## 8. Estado y resultados (ejecución del 2026-11-14)
 
