@@ -1,8 +1,8 @@
 lote,amp,resultado,vram_max_mb,mensaje,modo
-256,False,ok,5925.517578125,,FP32
-512,False,ok,11652.51953125,,FP32
-1024,False,CUDA OOM,,"CUDA out of memory. Tried to allocate 784.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 119.81 MiB is free. Including non-PyTorch memory, this proces",FP32
-256,True,ok,3417.25439453125,,precisión mixta
-512,True,ok,6596.4326171875,,precisión mixta
-1024,True,ok,13013.93701171875,,precisión mixta
-2048,True,CUDA OOM,,"CUDA out of memory. Tried to allocate 784.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 761.81 MiB is free. Including non-PyTorch memory, this proces",precisión mixta
+256,False,ok,5926.236328125,,FP32
+512,False,ok,11652.98828125,,FP32
+1024,False,CUDA OOM,,"CUDA out of memory. Tried to allocate 784.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 33.81 MiB is free. Including non-PyTorch memory, this process",FP32
+256,True,ok,3417.91064453125,,precisión mixta
+512,True,ok,6597.1513671875,,precisión mixta
+1024,True,ok,13014.40576171875,,precisión mixta
+2048,True,CUDA OOM,,"CUDA out of memory. Tried to allocate 784.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 675.81 MiB is free. Including non-PyTorch memory, this proces",precisión mixta
