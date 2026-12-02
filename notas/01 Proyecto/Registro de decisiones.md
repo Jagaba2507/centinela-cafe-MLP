@@ -34,7 +34,7 @@ Volver a [[00 Inicio]] · nuevas decisiones con [[Plantilla · Decisión]] · de
 | D26 | 2026-11-30 | Aumento sin cambios de tono ni saturación; técnica avanzada: CutMix. | La pústula amarillo-naranja es la señal (Fase 2); [[@yun2019cutmix]] | `src/fase3/aumentos.py`; cuaderno 03, §3 |
 | D27 | 2026-11-30 | La normalización de ImageNet va dentro del modelo; la entrada es la foto recortada en [0, 1]. | La app no reimplementa el preprocesamiento | `src/fase3/modelos.py` |
 | D28 | 2026-11-30 | La GRU de la Fase 2 se exporta a ONNX y se sirve con FastAPI + ONNX Runtime. | Las capas recurrentes no se exportan de forma fiable a LiteRT (ficha) | `api/`; `scripts/preparar_api_fase3.py` |
-| D29 | 2026-12-02 | Zona gris bajo el umbral: entre la mitad del umbral y el umbral, la app pide otra foto de la misma planta. | Ahí caen las royas que se escapan; lo pide C4 de la rúbrica. Pendiente de visto bueno del equipo | Cuaderno 03, celda [14]; informe, anexo |
+| D29 | 2026-12-02 | Zona gris bajo el umbral: entre la mitad del umbral y el umbral, la app pide otra foto de la misma planta. | Ahí caen las royas que se escapan; lo pide C4 de la rúbrica. Aprobada por Adrian el 2026-12-02 | Cuaderno 03, celda [14]; informe, anexo |
 
 ## Decisiones pendientes
 Ver [[Preguntas abiertas]].

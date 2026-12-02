@@ -42,7 +42,7 @@ Fuente: ficha «Actividad · Proyecto Centinela · Fase 3 (Módulo 3) — Pipeli
 | D26 | Aumento sin cambios de tono ni saturación; técnica avanzada: **CutMix**. | El amarillo-naranja de la pústula es la señal (Fase 2); CutMix conserva lesiones locales. |
 | D27 | La normalización de ImageNet va **dentro** del modelo: la tablet le entrega la foto recortada con valores en [0, 1]. | Evita que la app reimplemente el preprocesamiento y se equivoque. |
 | D28 | La rama temporal es la **GRU de la Fase 2**, exportada a ONNX y servida por una API REST (FastAPI + ONNX Runtime). | Las capas recurrentes no se exportan de forma fiable a LiteRT (ficha); en la nube basta con ONNX Runtime. |
-| D29 | Por debajo del umbral la app no alerta; entre la mitad del umbral y el umbral (zona gris) pide fotografiar otra hoja de la misma planta. | Ahí caen las royas que se escapan; concreta la revisión de las hojas cercanas al umbral. Pendiente de visto bueno del equipo. |
+| D29 | Por debajo del umbral la app no alerta; entre la mitad del umbral y el umbral (zona gris) pide fotografiar otra hoja de la misma planta. | Ahí caen las royas que se escapan; concreta la revisión de las hojas cercanas al umbral. Aprobada por Adrian el 2026-12-02. |
 
 ## 4. Datos para Colab
 
