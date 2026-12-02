@@ -1,5 +1,5 @@
 {
- "fecha_ejecucion": "2026-11-30T13:34:49",
+ "fecha_ejecucion": "2026-12-02T14:00:31",
  "entorno": {
   "colab": true,
   "gpu": "Tesla T4",
@@ -7,7 +7,8 @@
   "torch": "2.14.1+cu130",
   "torchvision": "0.29.1+cu130",
   "prueba_rapida": false,
-  "cpu": 2
+  "cpu": 2,
+  "fecha_ejecucion": "2026-12-02 13:50:22"
  },
  "semilla": 42,
  "conteo": {
@@ -30,33 +31,35 @@
  "pipeline": [
   {
    "variante": "base",
-   "DataLoader": 2.949,
-   "tf.data": 0.787
+   "DataLoader": 1.66,
+   "tf.data": 2.561
   },
   {
    "variante": "paralelo",
-   "DataLoader": 2.338,
-   "tf.data": 1.269
+   "DataLoader": 2.411,
+   "tf.data": 1.94
   },
   {
    "variante": "cache",
-   "DataLoader": 0.373,
-   "tf.data": 0.229
+   "DataLoader": 0.38,
+   "tf.data": 0.183
   },
   {
    "variante": "optimizado",
-   "DataLoader": 0.624,
-   "tf.data": 0.468
+   "DataLoader": 0.618,
+   "tf.data": 0.239
   }
  ],
  "pipeline_solapamiento": [
   {
    "dataloader": "base",
-   "segundos_epoca": 8.989442276999966
+   "segundos_epoca": 9.403282967999985,
+   "segundos_epoca_1": 17.61571071200001
   },
   {
    "dataloader": "optimizado",
-   "segundos_epoca": 6.036224473999994
+   "segundos_epoca": 4.605754573000013,
+   "segundos_epoca_1": 6.302768918999959
   }
  ],
  "aumento": [
@@ -86,15 +89,15 @@
   {
    "modo": "FP32",
    "tipo": "float32",
-   "segundos_epoca": 5.53913509299997,
-   "vram_max_mb": 1048.2802734375,
-   "perdida_va_final": 0.411972688520374
+   "segundos_epoca": 5.563370431500061,
+   "vram_max_mb": 1049.3740234375,
+   "perdida_va_final": 0.3846079536418819
   },
   {
    "modo": "precisión mixta",
    "tipo": "torch.float16",
-   "segundos_epoca": 5.15685047049999,
-   "vram_max_mb": 717.63330078125,
+   "segundos_epoca": 4.8171826035001,
+   "vram_max_mb": 717.28955078125,
    "perdida_va_final": 0.44107494117626594
   }
  ],
@@ -103,14 +106,14 @@
    "lote": 256,
    "amp": false,
    "resultado": "ok",
-   "vram_max_mb": 5925.517578125,
+   "vram_max_mb": 5926.236328125,
    "modo": "FP32"
   },
   {
    "lote": 512,
    "amp": false,
    "resultado": "ok",
-   "vram_max_mb": 11652.51953125,
+   "vram_max_mb": 11652.98828125,
    "modo": "FP32"
   },
   {
@@ -124,21 +127,21 @@
    "lote": 256,
    "amp": true,
    "resultado": "ok",
-   "vram_max_mb": 3417.25439453125,
+   "vram_max_mb": 3417.91064453125,
    "modo": "precisión mixta"
   },
   {
    "lote": 512,
    "amp": true,
    "resultado": "ok",
-   "vram_max_mb": 6596.4326171875,
+   "vram_max_mb": 6597.1513671875,
    "modo": "precisión mixta"
   },
   {
    "lote": 1024,
    "amp": true,
    "resultado": "ok",
-   "vram_max_mb": 13013.93701171875,
+   "vram_max_mb": 13014.40576171875,
    "modo": "precisión mixta"
   },
   {
@@ -155,162 +158,170 @@
    "perdida_tr": 0.9171606936152019,
    "perdida_va": 0.5878036495429187,
    "exactitud_va": 0.7939698492462312,
-   "segundos": 5.928693646000056,
-   "vram_max_mb": 672.439453125
+   "segundos": 6.8028373449999435,
+   "vram_max_mb": 671.345703125
   },
   {
    "epoca": 2,
    "perdida_tr": 0.7101338770654466,
    "perdida_va": 0.5034198296729044,
    "exactitud_va": 0.7788944723618091,
-   "segundos": 4.213264457000037,
-   "vram_max_mb": 716.5712890625
+   "segundos": 4.35669546500003,
+   "vram_max_mb": 716.0087890625
   },
   {
    "epoca": 3,
    "perdida_tr": 0.668559853992765,
    "perdida_va": 0.4468537350395816,
    "exactitud_va": 0.864321608040201,
-   "segundos": 4.663217628999973,
-   "vram_max_mb": 716.8212890625
+   "segundos": 4.432207351999978,
+   "vram_max_mb": 718.2900390625
   },
   {
    "epoca": 4,
    "perdida_tr": 0.6810750507173085,
    "perdida_va": 0.45236310729728874,
    "exactitud_va": 0.864321608040201,
-   "segundos": 5.844327886999963,
-   "vram_max_mb": 718.1025390625
+   "segundos": 6.242767422000043,
+   "vram_max_mb": 715.5712890625
   },
   {
    "epoca": 5,
    "perdida_tr": 0.716949408962613,
    "perdida_va": 0.45733948269082075,
    "exactitud_va": 0.8693467336683417,
-   "segundos": 4.335974099000055,
-   "vram_max_mb": 718.1025390625
+   "segundos": 4.445213322999962,
+   "vram_max_mb": 715.5712890625
   },
   {
    "epoca": 6,
    "perdida_tr": 0.6079969117565761,
    "perdida_va": 0.3918713964709085,
    "exactitud_va": 0.8793969849246231,
-   "segundos": 5.158819379999954,
-   "vram_max_mb": 718.1025390625
+   "segundos": 5.791351032999955,
+   "vram_max_mb": 715.5712890625
   },
   {
    "epoca": 7,
    "perdida_tr": 0.5490523321287972,
    "perdida_va": 0.5644037825378341,
    "exactitud_va": 0.8040201005025126,
-   "segundos": 5.58652913100002,
-   "vram_max_mb": 714.7900390625
+   "segundos": 5.157919342000014,
+   "vram_max_mb": 716.0087890625
   },
   {
    "epoca": 8,
    "perdida_tr": 0.6851107653171297,
    "perdida_va": 0.42824256951784967,
    "exactitud_va": 0.8442211055276382,
-   "segundos": 4.426894057000027,
-   "vram_max_mb": 714.7900390625
+   "segundos": 5.882835550999971,
+   "vram_max_mb": 716.0087890625
   },
   {
    "epoca": 9,
    "perdida_tr": 0.6298161849143014,
    "perdida_va": 0.3899020847663208,
    "exactitud_va": 0.8743718592964824,
-   "segundos": 5.715742784999975,
-   "vram_max_mb": 714.7900390625
+   "segundos": 4.9159775239998,
+   "vram_max_mb": 716.0087890625
   },
   {
    "epoca": 10,
    "perdida_tr": 0.6234774622652266,
    "perdida_va": 0.40305803004820745,
    "exactitud_va": 0.8793969849246231,
-   "segundos": 5.016225648000045,
-   "vram_max_mb": 717.0400390625
+   "segundos": 4.497106860000031,
+   "vram_max_mb": 717.1962890625
   },
   {
    "epoca": 11,
-   "perdida_tr": 0.5522206813570053,
-   "perdida_va": 0.46816061852715124,
-   "exactitud_va": 0.8592964824120602,
-   "segundos": 4.301990458000091,
-   "vram_max_mb": 717.0400390625
+   "perdida_tr": 0.6236387529070415,
+   "perdida_va": 0.4402831565569993,
+   "exactitud_va": 0.8492462311557789,
+   "segundos": 6.440197991999867,
+   "vram_max_mb": 758.826171875
   },
   {
    "epoca": 12,
-   "perdida_tr": 0.5418830244314103,
-   "perdida_va": 0.3673438560124019,
-   "exactitud_va": 0.8944723618090452,
-   "segundos": 5.899492312999996,
-   "vram_max_mb": 717.0400390625
+   "perdida_tr": 0.5363705995536986,
+   "perdida_va": 0.3956882092521418,
+   "exactitud_va": 0.8743718592964824,
+   "segundos": 5.100118665000082,
+   "vram_max_mb": 758.82666015625
   },
   {
    "epoca": 13,
-   "perdida_tr": 0.5715047464011207,
-   "perdida_va": 0.40938683146208377,
-   "exactitud_va": 0.8793969849246231,
-   "segundos": 6.083083730000112,
-   "vram_max_mb": 716.3525390625
+   "perdida_tr": 0.5037101433863715,
+   "perdida_va": 0.36982320016952014,
+   "exactitud_va": 0.8844221105527639,
+   "segundos": 8.542480782999974,
+   "vram_max_mb": 758.982421875
   },
   {
    "epoca": 14,
-   "perdida_tr": 0.45523198114501107,
-   "perdida_va": 0.48706844823444306,
-   "exactitud_va": 0.864321608040201,
-   "segundos": 7.399784604000047,
-   "vram_max_mb": 716.3525390625
+   "perdida_tr": 0.5127814946666597,
+   "perdida_va": 0.4323879660074435,
+   "exactitud_va": 0.8844221105527639,
+   "segundos": 6.010593529000062,
+   "vram_max_mb": 803.48876953125
   },
   {
    "epoca": 15,
-   "perdida_tr": 0.6241573677176521,
-   "perdida_va": 0.3854839672994374,
-   "exactitud_va": 0.8793969849246231,
-   "segundos": 5.191796111000031,
-   "vram_max_mb": 716.3525390625
+   "perdida_tr": 0.562722704240254,
+   "perdida_va": 0.4119438042293242,
+   "exactitud_va": 0.8894472361809045,
+   "segundos": 5.606791046999888,
+   "vram_max_mb": 803.48876953125
   },
   {
    "epoca": 16,
-   "perdida_tr": 0.49570467169322663,
-   "perdida_va": 0.5144459602221771,
-   "exactitud_va": 0.8492462311557789,
-   "segundos": 4.271241981999992,
-   "vram_max_mb": 716.3525390625
+   "perdida_tr": 0.4662948700170668,
+   "perdida_va": 0.5832821070848397,
+   "exactitud_va": 0.8542713567839196,
+   "segundos": 5.24967555399985,
+   "vram_max_mb": 803.48876953125
   },
   {
    "epoca": 17,
-   "perdida_tr": 0.5475623511842319,
-   "perdida_va": 0.43363654613494873,
-   "exactitud_va": 0.8743718592964824,
-   "segundos": 6.43978162999997,
-   "vram_max_mb": 716.3525390625
+   "perdida_tr": 0.4694451188284253,
+   "perdida_va": 0.46674633340619914,
+   "exactitud_va": 0.8693467336683417,
+   "segundos": 4.428811299000017,
+   "vram_max_mb": 803.48876953125
   },
   {
    "epoca": 18,
-   "perdida_tr": 0.41002804939709014,
-   "perdida_va": 0.43031264040338335,
-   "exactitud_va": 0.8592964824120602,
-   "segundos": 6.335341279999966,
-   "vram_max_mb": 716.3525390625
+   "perdida_tr": 0.5203532306920915,
+   "perdida_va": 0.43814277244572664,
+   "exactitud_va": 0.8693467336683417,
+   "segundos": 8.355538710000019,
+   "vram_max_mb": 803.48876953125
+  },
+  {
+   "epoca": 19,
+   "perdida_tr": 0.5250782803410575,
+   "perdida_va": 0.5653382715717632,
+   "exactitud_va": 0.8291457286432161,
+   "segundos": 6.00957200300013,
+   "vram_max_mb": 803.48876953125
   }
  ],
  "comparacion_validacion": [
   {
    "modelo": "ResNet-18 (Fase 3)",
    "parametros_M": 11.178051,
-   "umbral": 0.17,
-   "costo": 39,
-   "VP": 82,
-   "FN": 4,
-   "FP": 19,
-   "VN": 94,
-   "recall_roya": 0.9534883720930233,
-   "recall_leve": 0.9148936170212766,
-   "auc_roya": 0.9709816834739659,
-   "f1_macro": 0.8561501466454612,
-   "exactitud": 0.8944723618090452,
-   "latencia_cpu_ms": 80.68667799994955
+   "umbral": 0.14,
+   "costo": 34,
+   "VP": 81,
+   "FN": 5,
+   "FP": 9,
+   "VN": 104,
+   "recall_roya": 0.9418604651162791,
+   "recall_leve": 0.8936170212765957,
+   "auc_roya": 0.9747890512451121,
+   "f1_macro": 0.8448423614446566,
+   "exactitud": 0.8844221105527639,
+   "latencia_cpu_ms": 83.52694749999046
   },
   {
    "modelo": "EfficientNet-B0 (Fase 2)",
@@ -326,45 +337,47 @@
    "auc_roya": 0.9467997530356042,
    "f1_macro": 0.8308312256362741,
    "exactitud": 0.864321608040201,
-   "latencia_cpu_ms": 35.41320600004383
+   "latencia_cpu_ms": 55.51724150006976
   }
  ],
- "keras_vs_torch_max_dif": 2.175569534301758e-06,
+ "keras_vs_torch_max_dif": 2.6226043701171875e-06,
  "borde": [
   {
    "modelo": "LiteRT FP32 (antes)",
    "tamano_mb": 42.64146423339844,
-   "latencia_ms": 54.08506400004853,
-   "umbral_prueba": 0.17,
-   "costo_prueba": 20,
+   "latencia_ms": 51.73548149991802,
+   "latencia_ric_ms": 3.101677749839382,
+   "umbral_prueba": 0.14,
+   "costo_prueba": 11,
    "VP_prueba": 87,
    "FN_prueba": 2,
-   "FP_prueba": 10,
-   "VN_prueba": 87,
+   "FP_prueba": 1,
+   "VN_prueba": 96,
    "recall_roya_prueba": 0.9775280898876404,
    "recall_leve_prueba": 0.9534883720930233,
-   "auc_roya_prueba": 0.9870265261206996,
-   "f1_macro_prueba": 0.8227068464181867,
-   "exactitud_prueba": 0.8709677419354839
+   "auc_roya_prueba": 0.9884165411791961,
+   "f1_macro_prueba": 0.8001870157627572,
+   "exactitud_prueba": 0.8548387096774194
   },
   {
    "modelo": "LiteRT INT8 (después)",
    "tamano_mb": 10.800872802734375,
-   "latencia_ms": 60.21147450002218,
-   "umbral_prueba": 0.22,
-   "costo_prueba": 20,
+   "latencia_ms": 62.21980250006709,
+   "latencia_ric_ms": 7.439279000095667,
+   "umbral_prueba": 0.16,
+   "costo_prueba": 11,
    "VP_prueba": 87,
    "FN_prueba": 2,
-   "FP_prueba": 10,
-   "VN_prueba": 87,
+   "FP_prueba": 1,
+   "VN_prueba": 96,
    "recall_roya_prueba": 0.9775280898876404,
    "recall_leve_prueba": 0.9534883720930233,
-   "auc_roya_prueba": 0.9871423607089076,
-   "f1_macro_prueba": 0.8135084160520575,
-   "exactitud_prueba": 0.8602150537634409
+   "auc_roya_prueba": 0.988300706590988,
+   "f1_macro_prueba": 0.8233977218028771,
+   "exactitud_prueba": 0.8709677419354839
   }
  ],
- "onnx_max_dif": 1.0728836059570312e-06,
+ "onnx_max_dif": 9.5367431640625e-07,
  "consistencia": [
   {
    "formato": ".pth recargado",
@@ -374,34 +387,34 @@
   },
   {
    "formato": ".keras recargado",
-   "max_dif_logits": 1.9073486328125e-06,
+   "max_dif_logits": 2.384185791015625e-06,
    "allclose_1e-4": true,
    "misma_clase": true
   },
   {
    "formato": ".onnx",
-   "max_dif_logits": 1.9073486328125e-06,
+   "max_dif_logits": 2.6226043701171875e-06,
    "allclose_1e-4": true,
    "misma_clase": true
   },
   {
    "formato": ".tflite FP32",
-   "max_dif_logits": 2.682209014892578e-06,
+   "max_dif_logits": 5.0067901611328125e-06,
    "allclose_1e-4": true,
    "misma_clase": true
   },
   {
    "formato": ".tflite INT8",
-   "max_dif_logits": 0.29019302129745483,
+   "max_dif_logits": 0.18250727653503418,
    "allclose_1e-4": false,
    "misma_clase": true
   }
  ],
  "tamanos_mb": {
   "resnet18_fp32.tflite": 42.64146423339844,
-  "resnet18_int8.tflite": 10.800872802734375,
   "resnet18_centinela.keras": 42.961151123046875,
   "resnet18_centinela.onnx": 42.71954822540283,
+  "resnet18_int8.tflite": 10.800872802734375,
   "resnet18_centinela.pth": 42.717556953430176
  },
  "api_ejemplo": {
@@ -410,5 +423,113 @@
   "nivel": "alta",
   "mensaje": "Humedad en el 25 % más alto del registro del sitio: priorizar la revisión de roya. La alerta de cada hoja la da la foto, no el clima.",
   "modelo": "GRU · Fase 2 · ONNX Runtime"
+ },
+ "evidencia_gpu": {
+  "dispositivo": "Tesla T4",
+  "autocast": "torch.float16",
+  "scaler_is_enabled": true,
+  "reanudado_desde": 10,
+  "epoca_corte": 10,
+  "epocas": 19,
+  "mejor_epoca": 13,
+  "segundos_epoca_mediana": 5.606791046999888,
+  "vram_pico_mb": 803.48876953125,
+  "vram_fraccion": 0.053879541801653795
+ },
+ "auditoria_fallo1": [
+  {
+   "framework": "DataLoader",
+   "variante": "base",
+   "IA: 1.ª época": 1.694,
+   "corregida: sin la 1.ª": 1.66
+  },
+  {
+   "framework": "DataLoader",
+   "variante": "cache",
+   "IA: 1.ª época": 0.389,
+   "corregida: sin la 1.ª": 0.38
+  },
+  {
+   "framework": "DataLoader",
+   "variante": "optimizado",
+   "IA: 1.ª época": 0.713,
+   "corregida: sin la 1.ª": 0.618
+  },
+  {
+   "framework": "DataLoader",
+   "variante": "paralelo",
+   "IA: 1.ª época": 2.082,
+   "corregida: sin la 1.ª": 2.411
+  },
+  {
+   "framework": "tf.data",
+   "variante": "base",
+   "IA: 1.ª época": 2.649,
+   "corregida: sin la 1.ª": 2.561
+  },
+  {
+   "framework": "tf.data",
+   "variante": "cache",
+   "IA: 1.ª época": 0.932,
+   "corregida: sin la 1.ª": 0.183
+  },
+  {
+   "framework": "tf.data",
+   "variante": "optimizado",
+   "IA: 1.ª época": 1.106,
+   "corregida: sin la 1.ª": 0.239
+  },
+  {
+   "framework": "tf.data",
+   "variante": "paralelo",
+   "IA: 1.ª época": 2.587,
+   "corregida: sin la 1.ª": 1.94
+  },
+  {
+   "framework": "entrenamiento real",
+   "variante": "DataLoader base",
+   "IA: 1.ª época": 17.61571071200001,
+   "corregida: sin la 1.ª": 9.403282967999985
+  },
+  {
+   "framework": "entrenamiento real",
+   "variante": "DataLoader optimizado",
+   "IA: 1.ª época": 6.302768918999959,
+   "corregida: sin la 1.ª": 4.605754573000013
+  }
+ ],
+ "tipos_tflite": {
+  "FP32": {
+   "float32": 83,
+   "int32": 3
+  },
+  "INT8": {
+   "int8": 62,
+   "int32": 24,
+   "float32": 2
+  }
+ },
+ "contrato_int8": {
+  "entrada_dtype": "float32",
+  "entrada_forma": [
+   1,
+   224,
+   224,
+   3
+  ],
+  "escala_entrada": "píxeles / 255 → [0, 1], NHWC; la normalización de ImageNet va dentro del modelo",
+  "salida_dtype": "float32",
+  "ejemplo_tensor_int8": {
+   "nombre": "resnet18_centinela_1/imagenet_1/truediv;resnet18_centinela_1/imagenet_1/Maximum",
+   "escala": 0.017507003620266914,
+   "punto_cero": -128
+  }
+ },
+ "onnx_inicializadores_externos": 0,
+ "umbral_tablet": 0.16,
+ "mensajes_prueba": {
+  "sin señal de roya": 91,
+  "posible roya: revisar esta hoja": 88,
+  "zona gris: fotografiar otra hoja de la misma planta": 7
  }
 }

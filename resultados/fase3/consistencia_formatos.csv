@@ -1,6 +1,6 @@
 formato,max_dif_logits,allclose_1e-4,misma_clase
 .pth recargado,0.0,True,True
-.keras recargado,1.9073486328125e-06,True,True
-.onnx,1.9073486328125e-06,True,True
-.tflite FP32,2.682209014892578e-06,True,True
-.tflite INT8,0.29019302129745483,False,True
+.keras recargado,2.384185791015625e-06,True,True
+.onnx,2.6226043701171875e-06,True,True
+.tflite FP32,5.0067901611328125e-06,True,True
+.tflite INT8,0.18250727653503418,False,True

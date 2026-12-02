@@ -27,9 +27,9 @@ Para el clima, la GRU pronostica la humedad de mañana mejor que ARIMA y que la 
 
 ## Resultados de la Fase 3
 
-Ejecución en Colab con una Tesla T4 (8 min 34 s). La ResNet-18 con aumento y CutMix tuvo costo 39 en validación, frente a 48 de la EfficientNet-B0 de la Fase 2, y es la que va a la tablet (D23). Cuantizada a INT8 para LiteRT pesa 10,8 MB en vez de 42,6 MB, con el mismo costo en prueba (20): detecta 87 de 89 hojas con roya y 41 de 43 de nivel 1, con 10 falsas alarmas en 97 hojas sanas. En la CPU de Colab el INT8 no fue más rápido (60 frente a 54 ms); la latencia en la tablet queda por medir.
+Ejecución en Colab con una Tesla T4 el 2026-12-02 (9 min, con un corte de sesión simulado en la época 10 y reanudación desde el checkpoint). La ResNet-18 con aumento y CutMix tuvo costo 34 en validación, frente a 48 de la EfficientNet-B0 de la Fase 2, y es la que va a la tablet (D23). Cuantizada a INT8 para LiteRT pesa 10,8 MB en vez de 42,6 MB, con el mismo costo en prueba (11): detecta 87 de 89 hojas con roya y 41 de 43 de nivel 1, con 1 falsa alarma en 97 hojas sanas. Una corrida anterior con la misma receta dio costo 20 en prueba, así que la diferencia con la Fase 2 (22) no la presentamos como una mejora del modelo. En la CPU de Colab el INT8 no fue más rápido (62 frente a 52 ms de mediana); la latencia en la tablet queda por medir.
 
-La precisión mixta bajó la VRAM máxima un 32 % (1.048 → 718 MB) y permitió el doble de lote antes del CUDA OOM (2.048 frente a 1.024). Los formatos `.pth`, `.keras`, `.onnx` y `.tflite` FP32 dan la misma salida (`np.allclose`, atol 1e-4). El detalle está en `notas/03 Resultados/Resultados de la Fase 3.md`.
+La precisión mixta bajó la VRAM máxima un 32 % (1.049 → 717 MB, del 7,0 % al 4,8 % de la GPU) y permitió el doble de lote antes del CUDA OOM (2.048 frente a 1.024). Los formatos `.pth`, `.keras`, `.onnx` y `.tflite` FP32 dan la misma salida (`np.allclose`, atol 1e-4). El detalle está en `notas/03 Resultados/Resultados de la Fase 3.md`.
 
 Los modelos exportados (`.pth`, `.keras`, `.onnx` y `.tflite` FP32 e INT8) están en el release [fase3-modelos](https://github.com/Jagaba2507/centinela-cafe-MLP/releases/tag/fase3-modelos), con sus huellas SHA-256.
 
