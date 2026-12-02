@@ -45,6 +45,19 @@ def probabilidades_torch(modelo, X_uint8, lote=64, dispositivo="cpu"):
     return torch.cat(salida).numpy()
 
 
+def latencia_resumen(funcion_una_imagen, n=100, calentamiento=10):
+    """Protocolo de latencia: lote de 1, `calentamiento` pasadas que no cuentan y `n` medidas. Devuelve la mediana y
+    el rango intercuartílico (RIC = p75 - p25) en milisegundos."""
+    for _ in range(calentamiento):
+        funcion_una_imagen()
+    tiempos = []
+    for _ in range(n):
+        t0 = time.perf_counter(); funcion_una_imagen(); tiempos.append((time.perf_counter() - t0) * 1000)
+    p25, p50, p75 = np.percentile(tiempos, [25, 50, 75])
+    return {"mediana_ms": float(p50), "p25_ms": float(p25), "p75_ms": float(p75), "ric_ms": float(p75 - p25),
+            "n": n, "calentamiento": calentamiento}
+
+
 def latencia_ms(funcion_una_imagen, n=50, calentamiento=5):
     """Mediana de milisegundos por imagen (lote de 1), tras unas pasadas de calentamiento."""
     for _ in range(calentamiento):

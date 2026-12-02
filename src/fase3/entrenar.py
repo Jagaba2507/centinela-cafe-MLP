@@ -11,6 +11,10 @@ import torch.nn as nn
 
 from .aumentos import cutmix
 
+# Lo que dejó la última llamada a `entrenar`: dispositivo, tipo de precisión mixta, scaler.is_enabled() y la época
+# desde la que se reanudó (None si empezó de cero). Lo leen las celdas que imprimen la evidencia del cuaderno.
+ULTIMA_CORRIDA = {}
+
 
 def dtype_amp():
     """float16 en GPU anteriores a Ampere (T4); bfloat16 si la GPU lo soporta de forma nativa (L4, A100)."""
@@ -37,12 +41,20 @@ def entrenar(modelo, cargador_tr, cargador_va, *, epocas=30, lr=1e-4, peso_clase
     perdida = nn.CrossEntropyLoss(weight=peso_clase.to(disp) if peso_clase is not None else None)
     gen = np.random.default_rng(semilla)
     hist, inicio, mejor, sin_mejora, mejor_estado = [], 0, np.inf, 0, None
+    reanudado_desde = None
 
     if reanudar and ruta_checkpoint and os.path.exists(ruta_checkpoint):
         ck = torch.load(ruta_checkpoint, map_location=disp, weights_only=False)
         modelo.load_state_dict(ck["modelo"]); opt.load_state_dict(ck["optimizador"]); escalador.load_state_dict(ck["escalador"])
         hist, inicio, mejor, sin_mejora, mejor_estado = ck["historial"], ck["epoca"], ck["mejor"], ck["sin_mejora"], ck["mejor_estado"]
+        reanudado_desde = inicio
         registro(f"Reanudado desde la época {inicio} ({ruta_checkpoint})")
+    ULTIMA_CORRIDA.clear()
+    ULTIMA_CORRIDA.update({"dispositivo": torch.cuda.get_device_name(disp) if en_gpu else "cpu",
+                           "autocast": str(tipo) if tipo is not None else "desactivado",
+                           "scaler_is_enabled": escalador.is_enabled(), "reanudado_desde": reanudado_desde})
+    registro(f"Dispositivo: {ULTIMA_CORRIDA['dispositivo']} | autocast: {ULTIMA_CORRIDA['autocast']} | "
+             f"scaler.is_enabled() = {escalador.is_enabled()}")
 
     def guardar(ep):
         if ruta_checkpoint:
