@@ -74,6 +74,8 @@ Cada integrante declara que revisó las entradas que firma y responde por ellas 
 
 | Integrante | Firma | Fecha |
 | --- | --- | --- |
-| Jaime Andres Garcia Barros | Autor de las entradas 1, 2, 4 (revisadas) | 2026-11-07 |
+| Jaime Andres Garcia Barros | Autor de las entradas 1, 2, 4, 5, 11 y 13 (revisadas) | 2026-11-07 |
 | Adrian Felipe Grateron Ramirez | Autor de las entradas 3, 10, 12 y 14 a 22 (revisadas) | 2026-11-07 |
-| Jhonatan Smith Doncel Murillo | Autor de las entradas 9, 11, 13 (revisadas) | 2026-11-07 |
+| Jhonatan Smith Doncel Murillo | Autor de las entradas 6 a 9 (revisadas) | 2026-11-07 |
+
+_Corrección del 2026-12-03: la tabla de firmas se alineó con la columna «Integrante» de cada entrada, como señaló el docente al calificar la Fase 1. Antes quedaban sin firmar las entradas 5 a 8, y las 11 y 13 aparecían firmadas por un integrante distinto del que las registró._
