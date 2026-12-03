@@ -198,7 +198,7 @@ E += [P("4. Resultados y errores", h1),
       P(f"La señal útil está casi entera en esa variable. Además, tiene {pct(R['sesgo_pct_amarillo']['ceros_pct'],0)} "
         f"de ceros, y estandarizarla borra las diferencias pequeñas que delatan el nivel 1. No se corrigió aquí porque "
         f"la prueba ya se había usado."),
-      P(f"Por severidad, el <i>recall</i> fue {n(roya_sev['roya nivel 1 (recall)']['recall_o_tasa_alerta'],2)} en el "
+      P(f"Por severidad (Figura 3), el <i>recall</i> fue {n(roya_sev['roya nivel 1 (recall)']['recall_o_tasa_alerta'],2)} en el "
         f"nivel 1 y {n(roya_sev['roya nivel 2 (recall)']['recall_o_tasa_alerta'],2)} en el nivel 2. En los niveles 3 y 4 "
         f"no se escapó ninguna hoja. La tasa de falsas alarmas en hojas sanas fue {n(fp_rate,2)}."),
       P("Las hojas con pocas pústulas son las más difíciles, porque un promedio sobre toda la hoja diluye una lesión "
@@ -227,7 +227,7 @@ E += [P("5. Decisión recomendada y riesgos éticos", h1),
       Spacer(1, 4), P("Referencias", h1)]
 for r in [
     "Cohen, J. (1988). <i>Statistical power analysis for the behavioral sciences</i> (2.ª ed.). Lawrence Erlbaum "
-    "Associates.",
+    "Associates. https://doi.org/10.4324/9780203771587",
     "Guío Español, A., Tamayo Uribe, E., Gómez Ayerbe, P., &amp; Mujica, M. P. (2021). <i>Marco ético para la inteligencia "
     "artificial en Colombia</i>. Departamento Administrativo de la Presidencia de la República. "
     "https://dapre.presidencia.gov.co/TD/MARCO-ETICO-PARA-LA-INTELIGENCIA-ARTIFICIAL-EN-COLOMBIA-2021.pdf",
@@ -239,9 +239,11 @@ for r in [
     "evaluation of machine learning based methods in plant diseases recognition. <i>Data in Brief, 25</i>, 104414. "
     "https://doi.org/10.1016/j.dib.2019.104414",
     "Paszke, A., Gross, S., Massa, F., Lerer, A., Bradbury, J., Chanan, G., ... Chintala, S. (2019). PyTorch: An imperative "
-    "style, high-performance deep learning library. <i>Advances in Neural Information Processing Systems, 32</i>.",
+    "style, high-performance deep learning library. <i>Advances in Neural Information Processing Systems, 32</i>. "
+    "https://doi.org/10.48550/arXiv.1912.01703",
     "Congreso de la República de Colombia. (2012). <i>Ley Estatutaria 1581 de 2012, por la cual se dictan disposiciones "
-    "generales para la protección de datos personales</i>. Diario Oficial 48.587."]:
+    "generales para la protección de datos personales</i>. Diario Oficial 48.587. "
+    "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981"]:
     E.append(P(r, ref))
 
 def numerar(c, d):

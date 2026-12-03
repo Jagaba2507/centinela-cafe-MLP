@@ -105,7 +105,7 @@ Código o consulta que produjo las filas: secciones 4b y 5 del cuaderno ejecutad
 
 2. **Descarga trazable:** RoCoLe se descargó desde la página del DOI en Mendeley Data (`RoCoLe.zip`, 2.245,6 MB) y el clima desde la API de NASA POWER; el cuaderno verifica las huellas. La búsqueda `grep -inE "kaggle|kagglehub|/kaggle/input" *.ipynb` se ejecuta sobre el cuaderno entregado y no debe devolver coincidencias.
 3. **Búsqueda declarada de espejos** (fecha 2026-11-02, búsqueda «RoCoLe» en kaggle.com): se encontró «RoCoLe: A Robusta Coffee Leaf Images Dataset», de Nirmal Sankalana, https://www.kaggle.com/datasets/nirmalsankalana/rocole-a-robusta-coffee-leaf-images-dataset. La búsqueda anterior, del 2026-10-31, lo había pasado por alto. Copias fuera de Kaggle, también no usadas: https://universe.roboflow.com/coffee-leaf-detection/rocole-xot5m y https://datasetninja.com/rocole.
-4. **Huella de crudeza** (antes de limpiar): `RoCoLe-classes.xlsx`, 1.560 × 3, 0 % de faltantes. Las exportaciones de Labelbox no se cargan, porque traen el correo del anotador. Balance de la etiqueta: 791 sanas, 344 roya nivel 1, 166 nivel 2, 62 nivel 3, 30 nivel 4 y 167 ácaro rojo, verificado en el cuaderno. Las 1.560 imágenes traen fecha EXIF y ninguna trae GPS.
+4. **Huella de crudeza** (antes de limpiar): `RoCoLe-classes.xlsx`, 1.560 × 3, 0 % de faltantes. La prueba de acoplamiento no carga las exportaciones de Labelbox, porque traen el correo del anotador. El cuaderno 01 sí carga `RoCoLE-json.json` para el contorno de la hoja, pero solo conserva `External ID` y el polígono; el campo «Created By» se descarta al leer. Balance de la etiqueta: 791 sanas, 344 roya nivel 1, 166 nivel 2, 62 nivel 3, 30 nivel 4 y 167 ácaro rojo, verificado en el cuaderno. Las 1.560 imágenes traen fecha EXIF y ninguna trae GPS.
 5. **Contraste con el espejo:** nuestro archivo es el del productor primario y no el del espejo.
 
 | Rasgo | Productor primario (Mendeley Data) | Espejo en Kaggle |
@@ -132,7 +132,7 @@ Regla de la Fase 1: sin personas identificables. Solo se usan datos públicos, a
 
 ### A. ¿Hay datos personales? (Ley, art. 3 lit. c)
 
-- [x] Se revisaron todas las columnas, imágenes y metadatos en busca de identificadores directos (nombre, documento, correo, teléfono, dirección, número de cuenta, contrato, NIU, matrícula, placa, rostro, voz). → Las imágenes muestran solo hojas, sin rostros. Las exportaciones de Labelbox (`RoCoLE-csv.csv`, `RoCoLE-json.json`) incluyen el correo del anotador en la columna «Created By»; esos archivos no se usan, y el proyecto trabaja solo con `RoCoLe-classes.xlsx` (columnas File, Binary.Label y Multiclass.Label).
+- [x] Se revisaron todas las columnas, imágenes y metadatos en busca de identificadores directos (nombre, documento, correo, teléfono, dirección, número de cuenta, contrato, NIU, matrícula, placa, rostro, voz). → Las imágenes muestran solo hojas, sin rostros. Las exportaciones de Labelbox (`RoCoLE-csv.csv`, `RoCoLE-json.json`) incluyen el correo del anotador en la columna «Created By»; `RoCoLE-csv.csv` no se usa. De `RoCoLE-json.json` el cuaderno 01 toma solo `External ID` y el polígono de la hoja, y descarta «Created By» al leer el archivo. Las etiquetas salen de `RoCoLe-classes.xlsx` (columnas File, Binary.Label y Multiclass.Label).
 - [x] Se revisaron los identificadores indirectos, que combinados permiten señalar a alguien: coordenadas exactas, fecha + municipio pequeño, edad + sexo + institución, metadatos EXIF/GPS de fotos. → Se revisó el EXIF de las 1.560 imágenes: todas traen fecha de toma y ninguna trae GPS. El único dato de ubicación es el de un centro de investigación público.
 - [x] Un identificador seudonimizado (p. ej., un NIU o un documento cifrado) se trata como dato personal: sigue siendo «asociable» a la persona. → No hay identificadores de personas.
 
@@ -175,14 +175,14 @@ Regla de la Fase 1: sin personas identificables. Solo se usan datos públicos, a
 
 ### I. Minimización y conservación
 
-- [x] Solo se descargan y conservan las columnas necesarias para el problema (DUR 2.2.2.25.2.1). → Imágenes y `RoCoLe-classes.xlsx`; no se usan las columnas de Labelbox con datos del anotador.
+- [x] Solo se descargan y conservan las columnas necesarias para el problema (DUR 2.2.2.25.2.1). → Imágenes, `RoCoLe-classes.xlsx` y, de `RoCoLE-json.json`, solo `External ID` y el polígono de la hoja; la columna «Created By» con el correo del anotador no se conserva.
 - [x] Se declara dónde se guardan los datos crudos y que se borran al terminar el curso o la Fase 3 (DUR 2.2.2.25.2.8), con medidas de seguridad razonables (Ley, art. 4 lit. g). → Los datos crudos se guardan en Drive y se borran al terminar la Fase 3.
 
 ### J. Publicación del repositorio (Ley, art. 4 lit. f)
 
 - [x] El repositorio es privado y compartido con el docente, o es público y no contiene datos personales y la licencia de los datos permite redistribuirlos. → El repositorio es público (https://github.com/Jagaba2507/centinela-cafe-MLP) y no contiene datos personales. No redistribuye las imágenes ni las anotaciones: la carpeta `datos/` va en `.gitignore`.
 - [x] Si los datos no se pueden redistribuir, el repositorio trae el script de descarga desde la fuente primaria; la carpeta de datos va en `.gitignore`. → La carpeta `datos/` va en `.gitignore` y `scripts/descargar_datos.py` descarga RoCoLe del DOI.
-- [x] Las salidas del cuaderno (`df.head()`, ejemplos de imágenes, capturas) no muestran registros con datos personales. → El cuaderno solo carga `RoCoLe-classes.xlsx` y elimina cualquier columna del anotador. De las exportaciones de Labelbox solo imprime la huella SHA-256.
+- [x] Las salidas del cuaderno (`df.head()`, ejemplos de imágenes, capturas) no muestran registros con datos personales. → La prueba de acoplamiento solo carga `RoCoLe-classes.xlsx` y de las exportaciones de Labelbox imprime solo la huella SHA-256. El cuaderno 01 lee `RoCoLE-json.json` quedándose con `External ID` y el polígono; sus salidas muestran solo conteos de polígonos, nunca el correo del anotador.
 
 ---
 
